@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "akr": {
+      "command": "akr",
+      "args": [],
+      "alwaysLoad": true
+    },
+    "snotra": {
+      "command": "snotra",
+      "args": [],
+      "alwaysLoad": true
+    }
+  }
+}
