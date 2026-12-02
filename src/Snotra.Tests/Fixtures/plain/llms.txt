@@ -1,0 +1,6 @@
+# Plain Docs
+
+> Fixture site that publishes only llms.txt and llms-full.txt.
+
+- [Getting Started](/guide/getting-started.md): First steps
+- [Configuration](/guide/configuration.md): Settings

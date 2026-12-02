@@ -1,0 +1,41 @@
+﻿# Actor model - Wikipedia
+
+From Wikipedia, the free encyclopedia
+
+Model of concurrent computation
+
+The **actor model** in [computer science](https://en.wikipedia.org/wiki/Computer_science) is a [mathematical model](https://en.wikipedia.org/wiki/Mathematical_model) of [concurrent computation](https://en.wikipedia.org/wiki/Concurrent_computation) that treats an *actor* as the basic building block of concurrent computation. In response to a [message](https://en.wikipedia.org/wiki/Message_%28computing%29) it receives, an actor can: make local decisions, create more actors, send more messages, and determine how to respond to the next message received. Actors may modify their own [private state](https://en.wikipedia.org/wiki/Private_state), but can only affect each other indirectly through messaging (removing the need for [lock-based synchronization](https://en.wikipedia.org/wiki/Lock_%28computer_science%29)).
+
+The actor model originated in 1973. It has been used both as a framework for a [theoretical understanding](https://en.wikipedia.org/wiki/Actor_model_theory) of [computation](https://en.wikipedia.org/wiki/Concurrency_%28computer_science%29) and as the theoretical basis for several [practical implementations](https://en.wikipedia.org/wiki/Actor_model_implementation) of [concurrent systems](https://en.wikipedia.org/wiki/Concurrency_%28computer_science%29). The relationship of the model to other work is discussed in [actor model and process calculi](https://en.wikipedia.org/wiki/Actor_model_and_process_calculi).
+
+## History
+
+Main article: [History of the Actor model](https://en.wikipedia.org/wiki/History_of_the_Actor_model)
+
+According to [Carl Hewitt](https://en.wikipedia.org/wiki/Carl_Hewitt), unlike previous models of computation, the actor model was inspired by [physics](https://en.wikipedia.org/wiki/Physics), including [general relativity](https://en.wikipedia.org/wiki/General_relativity) and [quantum mechanics](https://en.wikipedia.org/wiki/Quantum_mechanics). It was also influenced by the programming languages [Lisp](https://en.wikipedia.org/wiki/Lisp_%28programming_language%29), [Simula](https://en.wikipedia.org/wiki/Simula), early versions of [Smalltalk](https://en.wikipedia.org/wiki/Smalltalk), [capability-based systems](https://en.wikipedia.org/wiki/Capability-based_security), and [packet switching](https://en.wikipedia.org/wiki/Packet_switching).
+
+Its development was "motivated by the prospect of highly [parallel computing](https://en.wikipedia.org/wiki/Parallel_computing) machines consisting of dozens, hundreds, or even thousands of independent [microprocessors](https://en.wikipedia.org/wiki/Microprocessor), each with its own local memory and [communications processor](https://en.wikipedia.org/wiki/Front-end_processor), communicating via a high-performance [communications network](https://en.wikipedia.org/wiki/Telecommunications_network)." Since that time, the advent of massive concurrency through [multi-core](https://en.wikipedia.org/wiki/Multi-core_%28computing%29) and [manycore](https://en.wikipedia.org/wiki/Manycore_processor) [computer architectures](https://en.wikipedia.org/wiki/Computer_architecture) has revived interest in the actor model.
+
+Following Hewitt, Bishop, and Steiger's 1973 publication, [Irene Greif](https://en.wikipedia.org/wiki/Irene_Greif) developed an [operational semantics](https://en.wikipedia.org/wiki/Operational_semantics) for the actor model as part of her [doctoral](https://en.wikipedia.org/wiki/Doctorate) research. Two years later, [Henry Baker](https://en.wikipedia.org/wiki/Henry_Baker_%28computer_scientist%29) and Hewitt published a set of axiomatic laws for actor systems. Other major milestones include [William Clinger's](https://en.wikipedia.org/wiki/William_Clinger_%28computer_scientist%29) 1981 dissertation introducing a [denotational semantics](https://en.wikipedia.org/wiki/Denotational_semantics_of_the_Actor_model) based on [power domains](https://en.wikipedia.org/wiki/Power_domains) and [Gul Agha](https://en.wikipedia.org/wiki/Gul_Agha_%28computer_scientist%29)'s 1985 dissertation which further developed a transition-based [semantic](https://en.wikipedia.org/wiki/Semantics_%28programming_languages%29) model complementary to Clinger's. This resulted in the full development of [actor model theory](https://en.wikipedia.org/wiki/Actor_model_theory).
+
+Major software [implementation](https://en.wikipedia.org/wiki/Implementation) work was done by Russ Atkinson, Giuseppe Attardi, Henry Baker, Gerry Barber, Peter Bishop, Peter de Jong, Ken Kahn, [Henry Lieberman](https://en.wikipedia.org/wiki/Henry_Lieberman), Carl Manning, Tom Reinhardt, Richard Steiger and Dan Theriault in the Message Passing Semantics Group at [Massachusetts Institute of Technology](https://en.wikipedia.org/wiki/Massachusetts_Institute_of_Technology) (MIT). Research groups led by Chuck Seitz at [California Institute of Technology](https://en.wikipedia.org/wiki/California_Institute_of_Technology) (Caltech) and [Bill Dally](https://en.wikipedia.org/wiki/Bill_Dally) at MIT constructed computer architectures that further developed the message passing in the model. See [Actor model implementation](https://en.wikipedia.org/wiki/Actor_model_implementation).
+
+Research on the actor model has been carried out at [California Institute of Technology](https://en.wikipedia.org/wiki/California_Institute_of_Technology), [Kyoto University](https://en.wikipedia.org/wiki/Kyoto_University) Tokoro Laboratory, [Microelectronics and Computer Technology Corporation](https://en.wikipedia.org/wiki/Microelectronics_and_Computer_Technology_Corporation) (MCC), [MIT Artificial Intelligence Laboratory](https://en.wikipedia.org/wiki/MIT_Artificial_Intelligence_Laboratory), [SRI](https://en.wikipedia.org/wiki/SRI_International), [Stanford University](https://en.wikipedia.org/wiki/Stanford_University), [University of Illinois at Urbana–Champaign](https://en.wikipedia.org/wiki/University_of_Illinois_at_Urbana%E2%80%93Champaign), [Pierre and Marie Curie University](https://en.wikipedia.org/wiki/Pierre_and_Marie_Curie_University) (University of Paris 6), [University of Pisa](https://en.wikipedia.org/wiki/University_of_Pisa), [University of Tokyo](https://en.wikipedia.org/wiki/University_of_Tokyo) Yonezawa Laboratory, [Centrum Wiskunde & Informatica](https://en.wikipedia.org/wiki/Centrum_Wiskunde_&_Informatica) (CWI) and elsewhere.
+
+## Fundamental concepts
+
+The actor model adopts the philosophy that *everything is an actor*. This is similar to the *everything is an object* philosophy used by some [object-oriented programming](https://en.wikipedia.org/wiki/Object-oriented_programming) languages.
+
+An actor is a computational entity that, in response to a message it receives, can concurrently:
+
+- send a finite number of messages to other actors;
+- create a finite number of new actors;
+- designate the behavior to be used for the next message it receives.
+
+There is no assumed sequence to the above actions and they could be carried out in parallel.
+
+Decoupling the sender from communications sent was a fundamental advance of the actor model enabling [asynchronous communication](https://en.wikipedia.org/wiki/Asynchronous_communication) and control structures as patterns of [passing messages](https://en.wikipedia.org/wiki/Message_passing).
+
+Recipients of messages are identified by address, sometimes called "mailing address". Thus an actor can only communicate with actors whose addresses it has. It can obtain those from a message it receives, or if the address is for an actor it has itself created.
+
+The actor model is characterized by inherent concurrency of computation within and among actors, dynamic creation of actors, inclusion of actor addresses in messages, and interaction only through direct asynchronous [message passing](https://en.wikipedia.org/wiki/Message_passing) with no restriction on message arrival order.

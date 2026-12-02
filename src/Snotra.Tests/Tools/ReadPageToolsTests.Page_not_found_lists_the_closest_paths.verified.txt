@@ -1,0 +1,5 @@
+﻿No page '/csharp/type-desing.md' in source 'rich'. Closest paths:
+- /csharp/type-design.md
+- /akka/streams.md
+- /csharp/coding-standards.md
+- /terp/usage.md

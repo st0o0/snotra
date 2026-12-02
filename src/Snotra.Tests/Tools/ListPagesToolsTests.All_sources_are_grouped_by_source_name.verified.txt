@@ -1,0 +1,12 @@
+﻿# rich (4 pages)
+## C#
+- Coding Standards (/csharp/coding-standards.md): Formatting and naming rules
+- Type Design (/csharp/type-design.md): Records and sealed types
+## Akka
+- Streams (/akka/streams.md): Akka.Streams conventions
+## Terp
+- Terp Usage (/terp/usage.md): Using the Terp foundation library
+
+# plain (2 pages)
+- Getting Started (/guide/getting-started.md): First steps
+- Configuration (/guide/configuration.md): Settings

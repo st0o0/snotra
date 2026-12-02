@@ -1,0 +1,20 @@
+# Plain Docs
+
+Intro text before the pages.
+
+# Getting Started
+
+Install the tool.
+
+```bash
+# not a heading
+snotra refresh
+```
+
+## Details
+
+Nested heading stays with its page.
+
+# Configuration
+
+Set SNOTRA_HOME.

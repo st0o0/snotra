@@ -1,0 +1,24 @@
+﻿# Broken & Bent
+
+First paragraph with **bold *both*** *italic* and a [link](https://site.example/rel/path?a=1&b=2)
+
+Second paragraph unclosed © 2026 — A &unknownentity; &
+
+- one
+- two
+  - nested a
+  - nested b
+- three
+
+stray end tags
+
+| a | b |
+| --- | --- |
+| c\|d | e |
+
+```csharp
+var x = 1 < 2;
+  if (x) { }
+```
+
+## Heading unclosed ![Pic B](https://site.example/b.png) text after quote inner tail

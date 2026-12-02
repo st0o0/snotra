@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><title>ReceiveActor API | Akka.NET Documentation</title></head><body><header><nav><a href="/">Home</a></nav></header><div class="container">
+            <article class="content wrap" id="_content" data-uid="receive-actor-api">
+<h1 id="receiveactor-api">ReceiveActor API</h1>
+
+<p>The Actor Model provides a higher level of abstraction for writing concurrent and distributed systems. It alleviates the developer from having to deal with explicit locking and thread management, making it easier to write correct concurrent and parallel systems. Actors were defined in the 1973 paper by Carl Hewitt but have been popularized by the Erlang language, and used for example at Ericsson with great success to build highly concurrent and reliable telecom systems.</p>
+<h2 id="creating-actors">Creating Actors</h2>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Since Akka.NET enforces parental supervision every actor is supervised and (potentially) the supervisor of its children, it is advisable that you familiarize yourself with <a class="xref" href="../concepts/actor-systems.html">Actor Systems</a> and <a class="xref" href="../concepts/supervision.html">Supervision and Monitoring</a> and it may also help to read <a class="xref" href="../concepts/addressing.html">Actor References, Paths and Addresses</a>.</p>
+</div>
+<h3 id="defining-an-actor-class">Defining an Actor Class</h3>
+<p>In order to use the <code>Receive()</code> method inside an actor, the actor must inherit from ReceiveActor. Inside the constructor, add a call to <code>Receive&lt;T&gt;(Action&lt;T&gt; handler)</code> for every type of message you want to handle:</p>
+<p>Here is an example:</p>
+<pre><code class="lang-csharp">public class MyActor: ReceiveActor
+{
+  private readonly ILoggingAdapter log = Context.GetLogger();
+
+  public MyActor()
+  {
+    Receive&lt;string&gt;(message =&gt; {
+      log.Info(&quot;Received String message: {0}&quot;, message);
+      Sender.Tell(message);
+    });
+    Receive&lt;SomeMessage&gt;(message =&gt; {...});
+  }
+}
+</code></pre>
+<h3 id="props">Props</h3>
+<p><code>Props</code> is a configuration class to specify options for the creation of actors, think of it as an immutable and thus freely shareable recipe for creating an actor including associated deployment information (e.g. which dispatcher to use, see more below). Here are some examples of how to create a <code>Props</code> instance</p>
+<pre><code class="lang-csharp">Props props1 = Props.Create(typeof(MyActor));
+Props props2 = Props.Create(() =&gt; new MyActorWithArgs(&quot;arg&quot;));
+Props props3 = Props.Create&lt;MyActor&gt;();
+Props props4 = Props.Create(typeof(MyActorWithArgs), &quot;arg&quot;);
+</code></pre>
+<p>The second variant shows how to pass constructor arguments to the <code>Actor</code> being created, but it should only be used outside of actors as explained below.</p>
+<h4 id="recommended-practices">Recommended Practices</h4>
+<p>It is a good idea to provide static factory methods on the <code>ReceiveActor</code> which help keeping the creation of suitable <code>Props</code> as close to the actor definition as possible.</p>
+<pre><code class="lang-csharp">public class DemoActor : ReceiveActor
+{
+    private readonly int _magicNumber;
+
+    public DemoActor(int magicNumber)
+    {
+        _magicNumber = magicNumber;
+        Receive&lt;int&gt;(x =&gt;
+        {
+            Sender.Tell(x + _magicNumber);
+        });
+    }
+
+    public static Props Props(int magicNumber)
+    {
+        return Akka.Actor.Props.Create(() =&gt; new DemoActor(magicNumber));
+    }
+}
+
+system.ActorOf(DemoActor.Props(42), &quot;demo&quot;);
+</code></pre>
+<p>Another good practice is to declare local messages (messages that are sent in process) within the Actor, which makes it easier to know what messages are generally being sent over the wire vs in process.:</p>
+<pre><code class="lang-csharp">public class DemoActor : ReceiveActor
+{
+    public DemoActor()
+    {
+        Receive&lt;DemoActor.DemoActorLocalMessage1&gt;(x =&gt;
+        {
+            // Handle message here...
+        });
+
+        Receive&lt;DemoActor.DemoActorLocalMessage2&gt;(x =&gt;
+        {
+            // Handle message here...
+</article></div><footer>Copyright</footer></body></html>

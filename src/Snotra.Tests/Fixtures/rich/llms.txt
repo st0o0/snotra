@@ -1,0 +1,20 @@
+# Rich Docs
+
+> Fixture site with per-page markdown and a rule manifest.
+
+## C#
+
+- [Coding Standards](/csharp/coding-standards.md): Formatting and naming rules
+- [Type Design](/csharp/type-design.md): Records and sealed types
+
+## Akka
+
+- [Streams](/akka/streams.md): Akka.Streams conventions
+
+## Terp
+
+- [Terp Usage](/terp/usage.md): Using the Terp foundation library
+
+## Optional
+
+- [Elsewhere](https://elsewhere.example/outside.md): A page on another host

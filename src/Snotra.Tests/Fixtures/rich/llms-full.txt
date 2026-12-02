@@ -1,0 +1,37 @@
+---
+url: /csharp/coding-standards.md
+---
+
+# Coding Standards
+
+Use Allman braces.
+
+---
+url: /csharp/type-design.md
+---
+
+# Type Design
+
+Seal everything.
+
+```text
+---
+url: /not/a/page.md
+---
+```
+
+---
+url: /akka/streams.md
+---
+
+# Streams
+
+Prefer bounded buffers.
+
+---
+url: /terp/usage.md
+---
+
+# Terp Usage
+
+Use Terp before hand-rolling hosting.

@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>snotra</ToolCommandName>
+    <PackageType>McpServer</PackageType>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;any</RuntimeIdentifiers>
+
+    <Authors>st0o0</Authors>
+    <Copyright>Copyright (c) 2026 st0o0</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/st0o0/snotra</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/st0o0/snotra</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Documentation sources for AI agents. Point it at a documentation site: MCP tools to list, search and read pages from a local cache. Native AOT compiled.</Description>
+    <PackageTags>mcp;mcp-server;llms-txt;documentation;conventions;claude-code;dotnet;ai</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="System.IO.Abstractions" />
+    <PackageReference Include="Terp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Snotra.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <Target Name="GenerateVersionConst" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_VersionString>$(InformationalVersion)</_VersionString>
+      <_VersionString Condition="'$(_VersionString)' == ''">$(Version)</_VersionString>
+      <_VersionString>$(_VersionString.Split('+')[0])</_VersionString>
+      <_VersionSourceFile>$(IntermediateOutputPath)VersionInfo.g.cs</_VersionSourceFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_VersionSourceFile)" Overwrite="true" Lines="namespace Snotra%3B%0A%0Apublic static class VersionInfo%0A{%0A    public const string Version = &quot;$(_VersionString)&quot;%3B%0A}" />
+    <ItemGroup>
+      <Compile Include="$(_VersionSourceFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

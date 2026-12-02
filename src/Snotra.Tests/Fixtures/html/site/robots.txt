@@ -1,0 +1,7 @@
+# test
+User-agent: *
+Disallow: /private/
+
+User-agent: snotra
+Disallow: /secret/
+Allow: /secret/open
