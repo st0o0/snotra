@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    uses: st0o0/github-workflows/.github/workflows/release-please.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
+    permissions:
+      contents: write
+      pull-requests: write
+
+  pack:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    strategy:
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: osx-arm64
+            os: macos-latest
+          - rid: any
+            os: ubuntu-latest
+          - rid: pointer
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+
+      - name: Pack
+        run: >-
+          dotnet pack src/Snotra/Snotra.csproj
+          -c Release
+          -p:Version=${{ needs.release-please.outputs.version }}
+          ${{ matrix.rid != 'pointer' && format('-r {0}', matrix.rid) || '' }}
+          ${{ matrix.rid == 'any' && '-p:PublishAot=false' || '' }}
+          -o ./packages
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pack-${{ matrix.rid }}
+          path: ./packages/*.nupkg
+
+  publish:
+    needs: [release-please, pack]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Snotra
+    steps:
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: pack-*
+          merge-multiple: true
+          path: ./packages
+
+      - name: Login to NuGet
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          nuget-sources: https://api.nuget.org/v3/index.json
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push RID packages to NuGet
+        env:
+          VERSION: ${{ needs.release-please.outputs.version }}
+          NUGET_SOURCE: https://api.nuget.org/v3/index.json
+          NUGET_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          for rid in win-x64 linux-x64 osx-arm64 any; do
+            dotnet nuget push "./packages/Snotra.${rid}.${VERSION}.nupkg" \
+              --source "$NUGET_SOURCE" \
+              --api-key "$NUGET_KEY" \
+              --skip-duplicate \
+              --timeout 600
+          done
+
+      - name: Push pointer package to NuGet
+        run: >-
+          dotnet nuget push ./packages/Snotra.${{ needs.release-please.outputs.version }}.nupkg
+          --source https://api.nuget.org/v3/index.json
+          --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          --skip-duplicate
+          --timeout 600
+
+      - name: Push to GitHub Packages
+        run: >-
+          dotnet nuget push ./packages/*.nupkg
+          --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+          --api-key ${{ github.token }}
+          --skip-duplicate
+          --timeout 600
+
+      - name: Attach packages to release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          tag_name: v${{ needs.release-please.outputs.version }}
+          files: ./packages/*.nupkg

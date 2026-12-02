@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
+    with:
+      solution-file: snotra.slnx
+      has-dockerfile: false
+      locked-mode: false
+      slopwatch: true
+
+  commits:
+    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
