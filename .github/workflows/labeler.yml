@@ -1,12 +1,12 @@
-name: PR Labeler
+name: Labeler
 
 on:
   pull_request:
-    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
-  label:
-    uses: st0o0/github-workflows/.github/workflows/labeler.yml@v1.0.0
-    permissions:
-      contents: read
-      pull-requests: write
+  labeler:
+    uses: st0o0/github-workflows/.github/workflows/labeler.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0

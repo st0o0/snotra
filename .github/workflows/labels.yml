@@ -1,13 +1,15 @@
-name: Sync Labels
+name: Labels
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
 
 jobs:
   labels:
-    uses: st0o0/github-workflows/.github/workflows/labels.yml@v1.0.0
-    permissions:
-      contents: read
-      issues: write
+    uses: st0o0/github-workflows/.github/workflows/labels.yml@f239350bedc5c262e5e0331f07b3fea666ea2866 # v1.1.0
