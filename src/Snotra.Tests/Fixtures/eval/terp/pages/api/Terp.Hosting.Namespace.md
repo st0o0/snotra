@@ -1,0 +1,13 @@
+---
+url: /api/Terp.Hosting.Namespace.md
+---
+# Terp.Hosting Namespace
+
+| Type | Summary |
+| --- | --- |
+| [`ApplicationSetupChainExtensions`](./Terp.Hosting.ApplicationSetupChainExtensions) | Starts a [`SetupChain`](./Terp.Hosting.SetupChain1) on a built application (any `IHost`). The concrete application type is inferred from the receiver; contravariance lets `ISetup<IHost>` serve every application. Reflection-free. For builders see [`BuilderSetupChainExtensions`](./Terp.Hosting.BuilderSetupChainExtensions). |
+| [`BuilderSetupChainExtensions`](./Terp.Hosting.BuilderSetupChainExtensions) | Starts a [`SetupChain`](./Terp.Hosting.SetupChain1) on a builder before build. The concrete builder type is inferred from the receiver and preserved across the chain, so `builder.Setups().Add<X>().Add<Y>()` keeps the type (e.g. `WebApplicationBuilder`) without requiring the consumer to spell it out. For built applications see [`ApplicationSetupChainExtensions`](./Terp.Hosting.ApplicationSetupChainExtensions). |
+| [`ISetup`](./Terp.Hosting.ISetup) | Marker for a composable unit of application setup. A setup declares what it configures by implementing [`ISetup`](./Terp.Hosting.ISetup1) once per target (for example `ISetup<IServiceCollection>`); the method is always called `Setup`, overloaded by target. Each implementation hands the setup only the target it names (least privilege). Apply setups with [`BuilderSetupChainExtensions.Setups`](./Terp.Hosting.BuilderSetupChainExtensions) (before build) or [`ApplicationSetupChainExtensions.Setups`](./Terp.Hosting.ApplicationSetupChainExtensions) (after build). |
+| [`ISetup`](./Terp.Hosting.ISetup1) | Setup of one target: the thing the setup may change, for example `IServiceCollection`, `ILoggingBuilder`, `IConfigurationManager`, `IMetricsBuilder`, a builder type (before build) or an application type such as `WebApplication` (after build, applied with `app.Setups().Add(...)`). A class can implement this interface for several targets. |
+| [`SetupChain`](./Terp.Hosting.SetupChain1) | A fluent chain that applies [`ISetup`](./Terp.Hosting.ISetup) instances to a target while preserving the concrete target type. Each [`SetupChain.Add`](./Terp.Hosting.SetupChain1) or [`SetupChain.Add`](./Terp.Hosting.SetupChain1) call applies the setup immediately; there is no deferred execution. Obtain a chain with [`BuilderSetupChainExtensions.Setups`](./Terp.Hosting.BuilderSetupChainExtensions) (builder) or [`ApplicationSetupChainExtensions.Setups`](./Terp.Hosting.ApplicationSetupChainExtensions) (application). |
+| [`SetupContext`](./Terp.Hosting.SetupContext) | Read-only information handed to a setup next to its target: the target is what it may change, the context is only readable. |

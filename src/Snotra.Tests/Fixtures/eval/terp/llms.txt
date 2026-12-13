@@ -1,0 +1,125 @@
+# Terp
+
+> Small foundation libraries for .NET
+
+Terp is a set of small foundation libraries for .NET applications, shipped as two NuGet packages. The package Terp holds host setups (ISetup<T> in Terp.Hosting), startup gates (Terp.Hosting.Gates), diagnostics and metrics helpers (Terp.Diagnostics), exponential backoff (Terp.Resilience), a free-port finder (Terp.Network), async locking (Terp.Threading) and TimeProvider based date predicates, and depends on the Microsoft.Extensions abstractions only. The package Terp.Akka builds on Terp and Akka.Hosting: one ActorSystemSetup per host (Terp.Akka.Hosting), actor resolving and registry lookups with dependency injection (Terp.Akka), BackoffSupervisor helpers (Terp.Akka), and a local entity region with passivation and metrics (Terp.Akka.Entities).
+
+## Table of Contents
+
+### Start
+
+- [Getting started](/getting-started.md): Install Terp, write a first setup and a startup gate, and record a metric.
+
+### Terp
+
+- [Hosting](/terp.md): The setup model, its targets, the order setups run in, and what is safe for trimming and Native AOT.
+- [Writing setups](/terp/setups.md): Setups for each target, one class for several targets, the generic overloads, post-build setups and testing.
+- [Startup gates](/terp/gates.md): Readiness checks that must succeed before the host reports started, and how they are retried and logged.
+- [Options with setups](/terp/options.md): Register and validate options inside a setup, keep binding Native AOT safe, and collect validation failures with ValidationFailures.
+
+### Observability
+
+- [Diagnostics](/diagnostics.md): Timers, async timing extensions and an HTTP client handler built on System.Diagnostics.Metrics.
+
+### Utilities
+
+- [Resilience](/utilities/resilience.md): Exponential backoff delays with a cap, optional jitter and an injectable random source.
+- [Helpers](/utilities/helpers.md): Small utilities in the Terp package — PortFinder, DateTimeExtensions and AsyncLock.
+
+### Terp.Akka
+
+- [Akka](/akka.md): What Terp.Akka adds on top of Akka.Hosting, and how its pieces fit together.
+- [Actor system](/akka/actor-system.md): ActorSystemSetup registers the one actor system of a host and validates its name early.
+- [Actor registration](/akka/actor-registration.md): IActorRegistration lets libraries declare their actor topology without the host knowing the actor types.
+- [Resolve actors](/akka/resolve.md): Create top-level and child actors whose constructor dependencies come from dependency injection.
+- [Registry and context](/akka/registry.md): Look up registered actors, message children, match on Option and mark entity ids.
+- [Backoff helpers](/akka/backoff.md): Wrap Props in a BackoffSupervisor with sensible defaults for restarts after failure or stop.
+- [Entity region](/akka/entity-region.md): A parent actor that routes messages to per-entity children by identity, with idle passivation, restart limits and metrics.
+
+### API Reference
+
+- [API Reference](/api.md)
+
+#### Terp
+
+- [Terp Namespace](/api/Terp.Namespace.md)
+- [DateTimeExtensions](/api/Terp.DateTimeExtensions.md)
+- [IWithId](/api/Terp.IWithId.md)
+
+#### Terp.Akka
+
+- [Terp.Akka Namespace](/api/Terp.Akka.Namespace.md)
+- [AkkaOptionsExtensions](/api/Terp.Akka.AkkaOptionsExtensions.md)
+- [BackoffExtensions](/api/Terp.Akka.BackoffExtensions.md)
+- [ContextExtensions](/api/Terp.Akka.ContextExtensions.md)
+- [IWithEntityId](/api/Terp.Akka.IWithEntityId.md)
+- [RegistryExtensions](/api/Terp.Akka.RegistryExtensions.md)
+- [ResolveExtensions](/api/Terp.Akka.ResolveExtensions.md)
+- [StreamSupervisionExtensions](/api/Terp.Akka.StreamSupervisionExtensions.md)
+
+#### Terp.Akka.Entities
+
+- [Terp.Akka.Entities Namespace](/api/Terp.Akka.Entities.Namespace.md)
+- [EntityIdExtractor](/api/Terp.Akka.Entities.EntityIdExtractor.md)
+- [EntityRegionActor](/api/Terp.Akka.Entities.EntityRegionActor.md)
+- [EntityRegionExtensions](/api/Terp.Akka.Entities.EntityRegionExtensions.md)
+- [EntityRegionOptions](/api/Terp.Akka.Entities.EntityRegionOptions.md)
+
+#### Terp.Akka.Hosting
+
+- [Terp.Akka.Hosting Namespace](/api/Terp.Akka.Hosting.Namespace.md)
+- [ActorRegistrationExtensions](/api/Terp.Akka.Hosting.ActorRegistrationExtensions.md)
+- [ActorSystemSetup](/api/Terp.Akka.Hosting.ActorSystemSetup.md)
+- [IActorRegistration](/api/Terp.Akka.Hosting.IActorRegistration.md)
+
+#### Terp.Diagnostics
+
+- [Terp.Diagnostics Namespace](/api/Terp.Diagnostics.Namespace.md)
+- [CounterExtensions](/api/Terp.Diagnostics.CounterExtensions.md)
+- [HistogramTimerExtensions](/api/Terp.Diagnostics.HistogramTimerExtensions.md)
+- [TerpHttpMetricsHandler](/api/Terp.Diagnostics.TerpHttpMetricsHandler.md)
+- [TimerScope](/api/Terp.Diagnostics.TimerScope.md)
+
+#### Terp.Hosting
+
+- [Terp.Hosting Namespace](/api/Terp.Hosting.Namespace.md)
+- [ApplicationSetupChainExtensions](/api/Terp.Hosting.ApplicationSetupChainExtensions.md)
+- [BuilderSetupChainExtensions](/api/Terp.Hosting.BuilderSetupChainExtensions.md)
+- [ISetup](/api/Terp.Hosting.ISetup.md)
+- [ISetup](/api/Terp.Hosting.ISetup1.md)
+- [SetupChain](/api/Terp.Hosting.SetupChain1.md)
+- [SetupContext](/api/Terp.Hosting.SetupContext.md)
+
+#### Terp.Hosting.Gates
+
+- [Terp.Hosting.Gates Namespace](/api/Terp.Hosting.Gates.Namespace.md)
+- [IStartupGate](/api/Terp.Hosting.Gates.IStartupGate.md)
+- [StartupGateExtensions](/api/Terp.Hosting.Gates.StartupGateExtensions.md)
+- [StartupGateHostedService](/api/Terp.Hosting.Gates.StartupGateHostedService.md)
+
+#### Terp.Network
+
+- [Terp.Network Namespace](/api/Terp.Network.Namespace.md)
+- [PortFinder](/api/Terp.Network.PortFinder.md)
+
+#### Terp.Options
+
+- [Terp.Options Namespace](/api/Terp.Options.Namespace.md)
+- [ValidationFailures](/api/Terp.Options.ValidationFailures.md)
+
+#### Terp.Resilience
+
+- [Terp.Resilience Namespace](/api/Terp.Resilience.Namespace.md)
+- [Backoff](/api/Terp.Resilience.Backoff.md)
+- [BackoffPolicy](/api/Terp.Resilience.BackoffPolicy.md)
+
+#### Terp.Threading
+
+- [Terp.Threading Namespace](/api/Terp.Threading.Namespace.md)
+- [AsyncLock](/api/Terp.Threading.AsyncLock.md)
+- [AsyncLockScope](/api/Terp.Threading.AsyncLockScope.md)
+
+
+### Other
+
+- [Terp brand](/brand/BRAND.md)

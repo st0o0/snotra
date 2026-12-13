@@ -1,0 +1,68 @@
+# Anvil
+
+> .NET conventions for humans and agents
+
+An opinionated convention pack for .NET and Akka.NET. Ships as documentation, llms.txt, project templates, and AI tooling — so you and your agent follow the same rules.
+
+## Table of Contents
+
+### Getting Started
+
+- [Dev Environment](/getting-started/dev-environment.md)
+- [Project Scaffolding](/getting-started/project-scaffolding.md)
+- [Solution Structure](/getting-started/solution-structure.md)
+
+### AI Integration
+
+- [AI Integration](/ai/overview.md)
+- [llms.txt](/ai/llms-txt.md)
+- [CLAUDE.md](/ai/claude-md.md)
+- [AKR](/ai/akr.md)
+- [Slopwatch](/ai/slopwatch.md)
+
+### C# Conventions
+
+- [C# Coding Standards](/csharp/coding-standards.md)
+- [Async Patterns](/csharp/async-patterns.md)
+- [Type Design](/csharp/type-design.md)
+- [Enum Conventions](/csharp/enum-conventions.md)
+
+### Akka.NET
+
+- [Actor Design Conventions](/akka/actor-design.md)
+- [Message Conventions](/akka/messaging.md)
+- [Actor State Pattern](/akka/state-management.md)
+- [Persistence Conventions](/akka/persistence.md)
+- [Akka.Streams Discipline](/akka/streams.md)
+- [Supervision Strategies](/akka/supervision.md)
+- [Cluster & Sharding](/akka/cluster.md)
+- [Terp and Terp.Akka](/terp/usage.md)
+
+### API Design
+
+- [Minimal API Endpoint Conventions](/api/minimal-api.md)
+- [API Models & Mapping](/api/models-and-mapping.md)
+
+### Testing
+
+- [Testing Philosophy](/testing/philosophy.md)
+- [Assertion Conventions](/testing/assertions.md)
+- [Actor Testing](/testing/actor-testing.md)
+- [Mutation Testing with Stryker.NET](/testing/mutation-testing.md)
+- [Architecture Tests with ArchUnitNET](/testing/architecture-tests.md)
+
+### DI & Configuration
+
+- [DI Conventions](/config/dependency-injection.md)
+- [Options Pattern](/config/options-pattern.md)
+
+### Observability
+
+- [Logging Conventions](/observability/logging.md)
+- [Metrics Conventions](/observability/metrics.md)
+
+### CI/CD
+
+- [Build Pipeline](/ci/build.md)
+- [GitHub Actions](/ci/github-actions.md)
+

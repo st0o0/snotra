@@ -1,0 +1,44 @@
+﻿Overall: queries=38 hit@1=0.263 hit@5=0.447 mrr=0.339
+Keyword: queries=10 hit@1=0.900 hit@5=1.000 mrr=0.950
+NaturalLanguage: queries=10 hit@1=0.000 hit@5=0.100 mrr=0.050
+Paraphrase: queries=10 hit@1=0.100 hit@5=0.300 mrr=0.183
+CrossSource: queries=8 hit@1=0.000 hit@5=0.375 mrr=0.130
+
+Keyword | rank 1 | PipeTo | [anvil] /akka/actor-design.md - Async work: PipeTo, not ContinueWith
+Keyword | rank 1 | Unknown = 0 | [anvil] /csharp/enum-conventions.md - Every enum starts with `Unknown = 0`
+Keyword | rank 1 | IValidateOptions | [anvil] /config/options-pattern.md - Validation: IValidateOptions
+Keyword | rank 1 | TimeProvider | [anvil] /csharp/async-patterns.md - TimeProvider, not DateTime
+Keyword | rank 2 | BackoffSupervisor | [terp] /akka.md - What it adds
+Keyword | rank 1 | PortFinder | [terp] /utilities/helpers.md - PortFinder
+Keyword | rank 1 | Stryker | [anvil] /testing/mutation-testing.md - Mutation Testing with Stryker.NET
+Keyword | rank 1 | AsyncLock | [terp] /utilities/helpers.md - AsyncLock
+Keyword | rank 1 | passivation | [terp] /akka/entity-region.md - Idle passivation
+Keyword | rank 1 | Directory.Build.props | [anvil] /getting-started/project-scaffolding.md - Directory.Build.props
+NaturalLanguage | rank 2 | how do I validate options at startup | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how should I name actors | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | what is the rule for enums that are stored in the database | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I test an actor without a real actor system | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I wait for async state in tests | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | when should I use cluster sharding | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I time an async operation | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I write a startup gate | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I find a free port for a test server | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank - | how do I create a new project from a template | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | stop blocking threads while waiting on tasks | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank 3 | retry with increasing delays between attempts | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | make a record immutable and not inheritable | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | keep the clock out of code so tests are deterministic | [anvil] /akka/supervision.md - Backoff for persistent actors
+Paraphrase | rank 2 | restart a child actor after it crashes with a delay | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank 1 | convert one enum into another safely | [anvil] /csharp/enum-conventions.md - Enum-to-enum mapping: exhaustive `switch`
+Paraphrase | rank - | assertions that always pass and prove nothing | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | run the app in containers during development | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | which logger to use inside an actor versus a service | [anvil] /ai/claude-md.md - Hard rules block
+Paraphrase | rank - | fail the build on any compiler complaint | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank - | how to register an actor with backoff supervision | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank 3 | how to configure options with validation using setups | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank 4 | one actor system per host | [terp] /api.md - [Terp.Akka.Hosting](./Terp.Akka.Hosting.Namespace)
+CrossSource | rank 3 | entity region versus cluster sharding | [terp] /api.md - [Terp.Akka.Entities](./Terp.Akka.Entities.Namespace)
+CrossSource | rank - | how do I resolve actors with dependency injection | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank 8 | how to write a setup class and list it in the host | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank - | how do I look up a registered actor | [anvil] /ai/claude-md.md - Hard rules block
+CrossSource | rank - | what to use instead of a hand-written backoff helper | [anvil] /ai/claude-md.md - Hard rules block
