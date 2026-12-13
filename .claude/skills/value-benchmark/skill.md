@@ -1,30 +1,31 @@
 ---
 name: value-benchmark
-description: Benchmark whether snotra adds value - 12 documentation-dependent tasks solved by isolated subagents in 3 arms (none, web, snotra), graded blind against fixed rubrics. Optional argument sets the subject model (haiku default, or sonnet). Results go to benchmark/BENCHMARK-RESULTS-<date>.md.
+description: Benchmark whether snotra adds value - documentation-dependent tasks in two task sets (llms: 12 tasks on anvil and terp, docfx: 6 tasks on the DocFX site getakka.net) solved by isolated subagents in 3 arms (none, web, snotra), graded blind against fixed rubrics. Optional arguments - subject model (haiku default, or sonnet) and task set (llms, docfx, or all as default). Results go to benchmark/BENCHMARK-RESULTS-<date>.md.
 ---
 
 # snotra Value Benchmark Skill
 
-Run the value benchmark. Read `benchmark/BENCHMARK-PLAN.md` first: it holds the tasks, rubrics, arm paragraphs, subject prompt, metrics, decision rule and report format. This skill only executes it. The orchestrator (you) never solves a task and never grades.
+Run the value benchmark. Read `benchmark/BENCHMARK-PLAN.md` first: it holds the task sets, tasks, rubrics, arm paragraphs, subject prompt, metrics, decision rule and report format. This skill only executes it. The orchestrator (you) never solves a task and never grades.
 
 ## Argument
 
-`/value-benchmark [model]`
+`/value-benchmark [model] [set]`
 
-- No argument: subjects run on `haiku`.
-- `sonnet`: subjects run on `sonnet`.
-- Any other value: stop and tell the user only `haiku` and `sonnet` are accepted.
+- `model`: `haiku` (default) or `sonnet`. The subjects run on this model.
+- `set`: `llms`, `docfx` or `all` (default). `llms` runs the 12 tasks T01 to T12, `docfx` runs the 6 tasks D01 to D06, `all` runs both sets.
+- Both arguments are optional and may be given in this order only: the first word is the model unless it is a set name; a lone set name (`/value-benchmark docfx`) means the default model.
+- Any other value: stop and tell the user that only `haiku` and `sonnet` are accepted for the model, and only `llms`, `docfx` and `all` for the set.
 
-The grader always runs on `sonnet`. The report states the subject model.
+The grader always runs on `sonnet`. The report states the subject model and the task sets that were run.
 
 ## Important Rules
 
 1. **Never edit `benchmark/BENCHMARK-PLAN.md`** during a run. It must be unchanged at the end.
-2. **No task dropped or reworded** because of its result. All 12 tasks appear in the report.
+2. **No task dropped or reworded** because of its result. All tasks of every chosen set appear in the report.
 3. **One fresh subagent per task and arm.** Never reuse a subagent (no SendMessage to a subject), never give one subagent two tasks.
 4. **Blind grading.** The grader sees the rubric and shuffled answers under opaque ids. No arm name, no tool-call list, no token data.
 5. **Metrics come from the harness**, not from the subject. The subject's own tool-call list is only for the arm check and the consistency check.
-6. **The verdict comes only from the plan's decision rule.** Do not soften or reinterpret it.
+6. **The verdict comes only from the plan's decision rule**, separately for each task set. Do not soften or reinterpret it. Never add criteria or tokens of different task sets together; give no combined verdict.
 7. Do not read documentation pages to help a subject or the grader. Do not solve tasks yourself.
 8. Do not run `git commit`, `git add` or `git push`.
 
@@ -32,22 +33,32 @@ The grader always runs on `sonnet`. The report states the subject model.
 
 ### S0: Preflight
 
-Run the checks of the plan's Preflight section in order. On the first failure, **abort**: start no subject, write no report, and tell the user which check failed and why.
+Run the checks of the plan's Preflight section for the chosen sets, in order. On the first failure, **abort**: start no subject, write no report, and tell the user which check failed and why. P1 is checked for every run, P2 to P5 when the set `llms` is chosen, P6 to P8 when the set `docfx` is chosen (`all` runs both groups).
 
 1. P1: load the snotra tools with `ToolSearch` query `+mcp__snotra`. If `mcp__snotra__list_pages`, `mcp__snotra__search_docs` or `mcp__snotra__read_page` is missing:
 
    > **Value benchmark aborted.** snotra is not configured as an MCP server in this session. P1 failed.
 
-2. P2: call `list_pages()`. It must contain a `# anvil` header and a `# terp` header, each with at least 1 page.
-3. P3: WebFetch `https://anvil.st0o0.net/llms.txt`. Non-empty text required.
-4. P4: WebFetch `https://terp.noneedconcept.org/llms.txt`. Non-empty text required.
-5. P5: read `benchmark/BENCHMARK-PLAN.md`. It must contain tasks T01 to T12 and the three arm paragraphs. Remember the date and a copy of its text (to confirm at the end that it is unchanged).
+2. Set `llms`:
+   - P2: call `list_pages()`. It must contain a `# anvil` header and a `# terp` header, each with at least 1 page.
+   - P3: WebFetch `https://anvil.st0o0.net/llms.txt`. Non-empty text required.
+   - P4: WebFetch `https://terp.noneedconcept.org/llms.txt`. Non-empty text required.
+   - P5: the plan must contain tasks T01 to T12 and the three arm paragraphs of the set `llms`.
+3. Set `docfx`:
+   - P6: call `list_pages()` (one call serves both sets). It must contain a `# akka` header with at least 1 page. If the source is missing, abort with:
 
-Then parse the plan: for each task keep the id, kind, prompt and rubric. Extract the three arm paragraphs and the subject prompt template verbatim.
+     > **Value benchmark aborted.** The source `akka` is not loaded. P6 failed. Add `{ "name": "akka", "url": "https://getakka.net", "kind": "docfx", "markdown": "https://raw.githubusercontent.com/akkadotnet/akka.net/dev/docs" }` to `.snotra.json`, run `snotra refresh` and reconnect the snotra server.
+
+   - P7: WebFetch `https://getakka.net/`. Non-empty text required.
+   - P8: the plan must contain tasks D01 to D06 and the three arm paragraphs of the set `docfx`.
+
+Read `benchmark/BENCHMARK-PLAN.md` once (this is P5 and P8). Remember the date and a copy of its text (to confirm at the end that it is unchanged).
+
+Then parse the plan: for each task of a chosen set keep the id, kind or area, prompt and rubric. Extract, per chosen set, the three arm paragraphs and, once, the subject prompt template verbatim. The arm paragraphs of the set `llms` are under "Arm `none`", "Arm `web`", "Arm `snotra`"; those of the set `docfx` under "Arm `none` (docfx)", "Arm `web` (docfx)", "Arm `snotra` (docfx)".
 
 ### S1: Launch the subjects
 
-One cell is one task in one arm: 12 tasks x 3 arms = 36 subjects for 1 run per cell. Each cell gets its own fresh subagent.
+One cell is one task in one arm. For 1 run per cell the subjects are: set `llms` 12 tasks x 3 arms = 36, set `docfx` 6 tasks x 3 arms = 18, `all` = 54. Each cell gets its own fresh subagent.
 
 Build the subject prompt from the template:
 
@@ -70,7 +81,7 @@ Reply in exactly this format and nothing else:
 <one line per tool call you made: tool name and its main argument, for example "WebFetch https://anvil.st0o0.net/llms.txt". Write "none" if you made no tool calls.>
 ```
 
-`<ARM PARAGRAPH>` is the verbatim paragraph of the plan for the cell's arm; `<TASK PROMPT>` is the verbatim prompt of the task. For one task the three prompts differ only in the arm paragraph. Do not add the rubric, the source pages or any hint.
+`<ARM PARAGRAPH>` is the verbatim paragraph of the plan for the cell's arm and for the task set of the cell's task; `<TASK PROMPT>` is the verbatim prompt of the task. For one task the three prompts differ only in the arm paragraph. Do not add the rubric, the source pages or any hint.
 
 Launch with the Agent tool:
 
@@ -84,7 +95,7 @@ Agent({
 })
 ```
 
-Start the subjects in parallel batches: all 3 arms of one task and several tasks in one message, for example 12 subjects per message (4 tasks x 3 arms), three messages in total. Wait for a batch to finish before the next one is needed; do not pass results between subjects.
+Start the subjects in parallel batches: all 3 arms of one task and several tasks in one message, for example 12 subjects per message (4 tasks x 3 arms). The set `llms` takes three such messages, the set `docfx` two (for example D01 to D04 and D05 to D06), `all` five. Wait for a batch to finish before the next one is needed; do not pass results between subjects.
 
 For every finished subject record from the harness result (the usage data the Agent tool reports with the finished subagent):
 
@@ -99,7 +110,7 @@ If a reply does not have exactly the two parts `## Answer` and `## Tool calls`, 
 For every cell, compare the reported tool-call list with the arm, using the Arm check rules of the plan:
 
 - arm `none`: list must be `none`.
-- arm `web`: every call is `WebFetch` with a URL starting with `https://anvil.st0o0.net` or `https://terp.noneedconcept.org`.
+- arm `web`: every call is `WebFetch` with a URL starting with the prefixes of the cell's task set: set `llms`: `https://anvil.st0o0.net` or `https://terp.noneedconcept.org`; set `docfx`: `https://getakka.net` (raw GitHub URLs and every other host are violations).
 - arm `snotra`: every call is `mcp__snotra__list_pages`, `mcp__snotra__search_docs` or `mcp__snotra__read_page`.
 - any arm: no file read, repository search or local cache access.
 - any arm: an attempted call to a tool outside the arm is a violation even when the harness denied it.
@@ -111,7 +122,7 @@ Consistency check: compare the harness tool-call count with the number of lines 
 
 ### S3: Blind grading
 
-Per task (12 graders), after all cells of that task are settled. A grader is a fresh subagent on `sonnet`; run the 12 graders in parallel in one message.
+Per task (12 graders for the set `llms`, 6 for the set `docfx`, 18 for `all`), after all cells of that task are settled. A grader is a fresh subagent on `sonnet`; run the graders of a set in parallel in one message.
 
 For each task:
 
@@ -154,20 +165,19 @@ Keep the full grader output per task for the report appendix.
 
 ### S4: Compute
 
-From the mapped grades and harness data compute, per the plan's Metrics and Decision rule sections:
+From the mapped grades and harness data compute, per the plan's Metrics and Decision rule sections, **separately for each chosen task set** (never add criteria or tokens of different sets together):
 
 - per cell: criteria met / criteria total, tokens, tool calls
 - per arm: criteria met (sum and share), mean tokens, mean tool calls (cells with `n/a` excluded per metric, counts of exclusions kept), mean tokens minus the `none` arm's mean
-- the two verdicts, derived only from the decision rule
+- the two verdicts of the set, derived only from the decision rule
 
 ### S5: Report
 
 Write `benchmark/BENCHMARK-RESULTS-<YYYY-MM-DD>.md` (today's date) in the format of the plan's Report format section:
 
-- run parameters (subject model, grader model, tasks, runs per cell, cells run, discarded, excluded)
-- verdict table with the sample size (model, number of tasks, runs per cell) next to each verdict
-- per-arm summary
-- per-task table with all 12 tasks and the three metrics per arm
+- run parameters (subject model, grader model, task sets run, tasks per set, runs per cell, cells run, discarded, excluded)
+- per task set that was run: one verdict table with the sample size (model, number of tasks of that set, runs per cell) next to each verdict, and one per-arm summary
+- per-task results: the set `llms` in one table with all 12 tasks (T01 to T12), the set `docfx` in its own table with all 6 tasks (D01 to D06), with the three metrics per arm
 - list of discarded, excluded and `n/a` cells, tool-call count mismatches and reply-format problems
 - appendix with the grader output per task (rubric, grades with reasons, per answer, arm named after mapping)
 
@@ -175,6 +185,6 @@ If the file already exists, do not overwrite it: append `-2`, `-3`, ... before `
 
 Finally re-read `benchmark/BENCHMARK-PLAN.md` and confirm it is unchanged from S0. If it changed, say so prominently in the report.
 
-End with one line to the user:
+End with one line to the user, naming the verdict per task set that was run. For the sets that were not run, leave the part out:
 
-`Value benchmark complete: <model>, 12 tasks, 1 run per cell. snotra vs web: <verdict>. snotra vs none: <verdict>. Report: benchmark/BENCHMARK-RESULTS-<date>.md`
+`Value benchmark complete: <model>. Set llms (12 tasks, 1 run per cell): snotra vs web: <verdict>, snotra vs none: <verdict>. Set docfx (6 tasks, 1 run per cell): snotra vs web: <verdict>, snotra vs none: <verdict>. Report: benchmark/BENCHMARK-RESULTS-<date>.md`

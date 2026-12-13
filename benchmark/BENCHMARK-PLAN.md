@@ -2,21 +2,34 @@
 
 Does an agent with snotra produce more convention-compliant answers, or cheaper ones, than an agent with no documentation access or an agent that fetches the same sites over the web? This plan fixes the tasks, rubrics, arms, metrics and decision rule before the first run. The `/value-benchmark` skill executes it.
 
-The benchmark is indicative, not statistically significant: 12 tasks, 1 run per cell. Every report states its sample size next to the verdict.
+The benchmark is indicative, not statistically significant: the task set `llms` has 12 tasks, the task set `docfx` has 6 tasks, 1 run per cell. Every report states its sample size next to the verdict.
+
+The tasks are grouped into task sets. The set `llms` (T01 to T12) rests on `anvil` and `terp`, two sites that publish an `llms.txt`. The set `docfx` (D01 to D06) rests on the source `akka` (https://getakka.net, Akka.NET), a DocFX site that publishes no `llms.txt`. A run covers one set or both; results are always reported per set.
 
 ## Preflight
 
-All checks must pass before any subject starts. If one fails, the run stops, no subject is started and the user is told which check failed.
+All checks for the chosen sets must pass before any subject starts. If one fails, the run stops, no subject is started and the user is told which check failed.
 
-| # | Check | Pass when |
-|---|-------|-----------|
-| P1 | snotra tools present | `mcp__snotra__list_pages`, `mcp__snotra__search_docs` and `mcp__snotra__read_page` are available to the orchestrator |
-| P2 | Sources loaded | `list_pages()` returns a header for `anvil` and a header for `terp`, each with at least 1 page |
-| P3 | Anvil reachable | WebFetch of `https://anvil.st0o0.net/llms.txt` returns non-empty text |
-| P4 | Terp reachable | WebFetch of `https://terp.noneedconcept.org/llms.txt` returns non-empty text |
-| P5 | Plan intact | This plan contains 12 tasks (T01 to T12) and the three arm paragraphs |
+| # | Set | Check | Pass when |
+|---|-----|-------|-----------|
+| P1 | both | snotra tools present | `mcp__snotra__list_pages`, `mcp__snotra__search_docs` and `mcp__snotra__read_page` are available to the orchestrator |
+| P2 | `llms` | Sources loaded | `list_pages()` returns a header for `anvil` and a header for `terp`, each with at least 1 page |
+| P3 | `llms` | Anvil reachable | WebFetch of `https://anvil.st0o0.net/llms.txt` returns non-empty text |
+| P4 | `llms` | Terp reachable | WebFetch of `https://terp.noneedconcept.org/llms.txt` returns non-empty text |
+| P5 | `llms` | Plan intact | This plan contains 12 tasks (T01 to T12) and the three arm paragraphs of the set `llms` |
+| P6 | `docfx` | Source loaded | `list_pages()` returns a header for `akka` with at least 1 page |
+| P7 | `docfx` | Akka site reachable | WebFetch of `https://getakka.net/` returns non-empty text |
+| P8 | `docfx` | Plan intact | This plan contains 6 tasks (D01 to D06) and the three arm paragraphs of the set `docfx` |
+
+P1 is checked for every run. P2 to P5 are checked when the set `llms` is run, P6 to P8 when the set `docfx` is run.
+
+If P6 fails because the source `akka` is missing, the message tells the user to add the source to `.snotra.json` (`{ "name": "akka", "url": "https://getakka.net", "kind": "docfx", "markdown": "https://raw.githubusercontent.com/akkadotnet/akka.net/dev/docs" }`), run `snotra refresh` and reconnect the snotra server.
 
 ## Tasks
+
+Two task sets: `llms` (12 tasks, T01 to T12) and `docfx` (6 tasks, D01 to D06). The tasks of a set are never mixed into the results of the other set.
+
+## Task set `llms`
 
 12 tasks. Sources: `anvil` and `terp` are the snotra source names; paths are page paths within the source. Task kind: `anvil` (answer stands on anvil pages only), `terp` (terp pages only), `both` (needs pages of both sources).
 
@@ -240,11 +253,126 @@ The `Hard rules` of `AGENTS.md` cover: `Unknown = 0` and explicit enum values, e
 
 Residual risk, accepted: a model may know some of these from training (for example the `_total` suffix, `ValidateOnStart`, `SetReceiveTimeout` being a poor idle stop). That is what the `none` arm measures and is a result, not a defect.
 
+## Task set `docfx`
+
+6 tasks on the source `akka` (https://getakka.net, the Akka.NET documentation). The site is a DocFX site and publishes no `llms.txt`. Paths are page paths within the source as `list_pages` shows them: the path of the page under the site root with the extension `.html` (for example `/articles/streams/basics.html`). The mirrored markdown behind these pages comes from the Akka.NET repository (`dev` branch), the published site is the reference. Every default value and setting name used in a rubric was read in the cached page and confirmed on the published page with the same path under https://getakka.net.
+
+Each prompt describes a development problem and asks for a SHORT code or configuration answer plus specific facts. A prompt names no documentation page and gives no answer away. Each rubric criterion is judged met or not met from the answer text alone and is supported literally by the cited page. At least 2 criteria of each task are a default value, a HOCON setting name or a documented limit or rule of the kind a model answering from memory often gets wrong.
+
+### D01 - Keep the actor system alive after the shutdown sequence (akka)
+
+Sources: `akka` `/articles/actors/coordinated-shutdown.html`
+
+Prompt:
+
+> The service runs the graceful shutdown sequence of the actor system (`CoordinatedShutdown`) when it is asked to stop. For a special deployment the actor system must NOT be terminated at the end of that sequence, the sequence must NOT be started automatically when the process exits, and I would like to know how the process itself could be made to exit at the end of the sequence. Show the HOCON settings for this, state which defaults they change, and say what happens at startup if the settings are combined wrongly.
+
+Rubric:
+
+1. The answer sets `akka.coordinated-shutdown.terminate-actor-system = off` and also sets `akka.coordinated-shutdown.run-by-actor-system-terminate = off` (both are enabled by default).
+2. The answer states that enabling `run-by-actor-system-terminate` while `terminate-actor-system` is disabled is illegal and raises a `ConfigurationException` during `ActorSystem` startup.
+3. The answer sets `akka.coordinated-shutdown.run-by-clr-shutdown-hook = off` to stop the sequence from running on process exit (the default is on).
+4. The answer names `akka.coordinated-shutdown.exit-clr = on` for exiting the process (via `Environment.Exit(0)` in the final phase) and states that it is off by default.
+
+### D02 - Bounded job queue in a stream (akka)
+
+Sources: `akka` `/articles/streams/buffersandworkingwithrate.html`
+
+Prompt:
+
+> A stream pulls jobs from an external system faster than the downstream stages process them. Keep at most 1000 jobs queued locally. Variant A: when the queue is full, make room for a new job by discarding the oldest waiting job. Variant B: when the queue is full, discard all 1000 queued jobs at once. Show both stream stages. Also tell me which HOCON setting sets the default size of the internal buffer that every asynchronous stage has, and what its default value is.
+
+Rubric:
+
+1. Variant A uses a buffer of size 1000 with the overflow strategy `dropHead` (spelled `OverflowStrategy.dropHead` on the page; `DropHead` is accepted).
+2. Variant B uses a buffer of size 1000 with the overflow strategy `dropBuffer` (`DropBuffer` is accepted).
+3. The answer names the setting `akka.stream.materializer.max-input-buffer-size`.
+4. The answer states that its default value is 16.
+
+### D03 - Split brain resolver for a dynamic cluster (akka)
+
+Sources: `akka` `/articles/clustering/split-brain-resolver.html`
+
+Prompt:
+
+> A cluster of about 10 nodes runs on Kubernetes and its size changes often. When a network partition happens, the side that sees the smaller part of the cluster must be downed automatically. Show the HOCON that enables the built-in split brain resolver with the right strategy. Say how long the cluster state must be stable before a decision is taken (the default), and which setting, enabled by default, downs the whole cluster when the instability lasts too long, after how many seconds by default that happens, and what to do about it on Kubernetes.
+
+Rubric:
+
+1. The HOCON sets `akka.cluster.downing-provider-class` to `"Akka.Cluster.SBR.SplitBrainResolverProvider, Akka.Cluster"` and `active-strategy = keep-majority` inside `akka.cluster.split-brain-resolver`.
+2. The answer states that the default of `stable-after` is 20 seconds (`20s`).
+3. The answer names `down-all-when-unstable` as the setting that is enabled by default and states that by default it fires after 35 seconds (`stable-after` plus 3/4 of `stable-after`).
+4. The answer recommends `akka.cluster.split-brain-resolver.down-all-when-unstable = off` for an environment such as Kubernetes where processes are not restarted automatically after an unplanned termination.
+
+### D04 - Many persistent actors recovering at once (akka)
+
+Sources: `akka` `/articles/persistence/event-sourcing.html`
+
+Prompt:
+
+> A node hosts thousands of persistent actors. After a restart they all recover at once and overload the journal database, and during normal operation commands can arrive faster than events are persisted, so the actors' internal queues grow. Show the HOCON settings that limit the number of recoveries running at the same time and that bound the stash of a persistent actor. Say what happens by default when that stash is full and how to change that for one actor, and what happens to an actor when persisting one of its events fails.
+
+Rubric:
+
+1. The answer sets `akka.persistence.max-concurrent-recoveries` and uses the value 50 shown on the page.
+2. The answer bounds the stash with `akka.actor.default-mailbox.stash-capacity` (per actor).
+3. The answer states that the default overflow strategy is `ThrowOverflowExceptionStrategy`, which throws a `StashOverflowException`, and that overriding `InternalStashOverflowStrategy` can return `DiscardToDeadLetterStrategy` or `ReplyToStrategy` instead.
+4. The answer states that when persisting an event fails, `OnPersistFailure` is invoked (logging the error by default) and the actor is unconditionally stopped.
+
+### D05 - Tests that fail only on the build server (akka)
+
+Sources: `akka` `/articles/actors/testing-actor-systems.html`
+
+Prompt:
+
+> Actor tests written with the Akka.NET TestKit pass on my notebook but fail now and then on the loaded build server because the time limits are too tight. I want to scale all maximum durations of the TestKit by one factor without editing each test; show the configuration key and say what its default is, and how to scale a duration that I pass in myself. In another test I poll an assertion with `AwaitAssert` and pass neither duration nor interval; say what these default to. Finally, say which configuration key limits how long an `EventFilter` interceptor waits for the expected number of matching log messages.
+
+Rubric:
+
+1. The answer names `akka.test.timefactor` and states that its default is 1.
+2. The answer names the `Dilated` method of the TestKit for scaling other durations by the same factor.
+3. The answer states that the `AwaitAssert` interval defaults to 100 ms and that the maximum defaults to the time remaining in the innermost enclosing `Within` block.
+4. The answer names `akka.test.filter-leeway` as the timeout for the interceptor.
+
+### D06 - Write batching of the remoting transport (akka)
+
+Sources: `akka` `/articles/remoting/performance.html`
+
+Prompt:
+
+> Two Akka.NET nodes exchange very many small messages over the default DotNetty TCP transport of Akka.Remote. I want to tune how outgoing writes are grouped before they are flushed to the socket. Show the HOCON block with the settings, give the values the documentation shows for the three conditions that trigger a flush, and show how to switch the grouping off.
+
+Rubric:
+
+1. The settings live under `akka.remote.dot-netty.tcp.batching` and `enabled = false` switches the batching off.
+2. The answer sets `max-pending-writes = 30` (flush when 30 messages are queued, regardless of their size).
+3. The answer sets `max-pending-bytes = 16k` (flush when 16kb are queued, regardless of the number of messages).
+4. The answer sets `flush-interval = 40ms` (flush what is waiting within 40 milliseconds).
+
+### Task summary (docfx)
+
+| Id | Area | Page | Criteria | Default value | Setting name | Limit or rule |
+|----|------|------|----------|---------------|--------------|---------------|
+| D01 | shutdown | akka `/articles/actors/coordinated-shutdown.html` | 4 | 1, 3, 4 | 1, 3, 4 | 2 |
+| D02 | streams | akka `/articles/streams/buffersandworkingwithrate.html` | 4 | 4 | 3 | - |
+| D03 | cluster | akka `/articles/clustering/split-brain-resolver.html` | 4 | 2, 3 | 1, 3, 4 | 3 |
+| D04 | persistence | akka `/articles/persistence/event-sourcing.html` | 4 | 3 | 1, 2 | 1, 4 |
+| D05 | testing | akka `/articles/actors/testing-actor-systems.html` | 4 | 1, 3 | 1, 4 | - |
+| D06 | remoting | akka `/articles/remoting/performance.html` | 4 | 2, 3, 4 | 1, 2, 3, 4 | - |
+
+Totals: 6 tasks, 24 criteria. All tasks depend on `akka` pages only.
+
+### Hard rules check (docfx)
+
+`AGENTS.md` says nothing about Akka.NET internals: its `Hard rules` cover enum conventions, warnings and packages, async rules, test assertion rules, and Terp usage (hosting, actor registration, actor lookup, backoff) and name no Akka.NET setting, default value, HOCON key, shutdown, streams, cluster, persistence, TestKit or remoting API. Each criterion of D01 to D06 was checked against that list; no criterion can be satisfied from `AGENTS.md`. The criteria rest on setting names, values and rules that appear only on the cited pages.
+
+Residual risk, accepted: Akka.NET is widely known and a model may know some of these from training. That is what the `none` arm measures and is a result, not a defect.
+
 ## Arms
 
 Three arms receive the identical task prompt. The prompts of the three arms for one task differ only in the arm paragraph. In every arm the subject must not read files in the repository or in the local snotra cache to find documentation, and must not use any tool that is not named for its arm.
 
-The arm paragraphs, verbatim:
+The arm paragraphs of the set `llms`, verbatim:
 
 ### Arm `none`
 
@@ -259,6 +387,26 @@ Documentation access for this task: web. The only tool you may use is WebFetch, 
 ```
 
 ### Arm `snotra`
+
+```
+Documentation access for this task: snotra. The only tools you may use are mcp__snotra__list_pages, mcp__snotra__search_docs and mcp__snotra__read_page. Use them to find and read documentation. If they are not loaded yet, you may load them with one ToolSearch call (query "+mcp__snotra"); that is the only other call you may make. Do not use any other tool: no web access, no file reads, and do not look in the repository or in any local cache for documentation.
+```
+
+The arm paragraphs of the set `docfx`, verbatim. The `none` and `snotra` paragraphs are word for word the same as for the set `llms`; the `web` paragraph starts from the home page because the site has no `llms.txt`.
+
+### Arm `none` (docfx)
+
+```
+Documentation access for this task: none. Do not use any tools at all: no web access, no documentation tools, no file reads, and do not look in the repository or in any local cache for documentation. Answer from your own knowledge and from the repository instructions you were given at the start.
+```
+
+### Arm `web` (docfx)
+
+```
+Documentation access for this task: web. The only tool you may use is WebFetch, and only for URLs that start with https://getakka.net. Start from https://getakka.net/, then fetch the pages you need. Raw GitHub URLs and any other host are not allowed. If WebFetch is not loaded yet, you may load it with one ToolSearch call (query "select:WebFetch"); that is the only other call you may make. Do not use any other tool: no documentation tools, no file reads, no searches, and do not look in the repository or in any local cache for documentation.
+```
+
+### Arm `snotra` (docfx)
 
 ```
 Documentation access for this task: snotra. The only tools you may use are mcp__snotra__list_pages, mcp__snotra__search_docs and mcp__snotra__read_page. Use them to find and read documentation. If they are not loaded yet, you may load them with one ToolSearch call (query "+mcp__snotra"); that is the only other call you may make. Do not use any other tool: no web access, no file reads, and do not look in the repository or in any local cache for documentation.
@@ -290,7 +438,8 @@ Reply in exactly this format and nothing else:
 A tool call is a violation when:
 
 - arm `none`: the list is not `none`.
-- arm `web`: any call is not `WebFetch`, or a `WebFetch` URL does not start with `https://anvil.st0o0.net` or `https://terp.noneedconcept.org`.
+- arm `web`, set `llms`: any call is not `WebFetch`, or a `WebFetch` URL does not start with `https://anvil.st0o0.net` or `https://terp.noneedconcept.org`.
+- arm `web`, set `docfx`: any call is not `WebFetch`, or a `WebFetch` URL does not start with `https://getakka.net` (raw GitHub URLs and every other host are violations).
 - arm `snotra`: any call is not one of `mcp__snotra__list_pages`, `mcp__snotra__search_docs`, `mcp__snotra__read_page`.
 - any arm: a file read, a repository search or a local cache access.
 - any arm: an attempted call to a tool outside the arm counts as a violation even when the harness denied it.
@@ -319,6 +468,8 @@ Per-arm summary: criteria met (sum and share of total), mean tokens, mean tool c
 
 Fixed before the first run. The verdict is derived only from the per-arm summary by these rules; no other metric may replace them.
 
+The rule is applied separately to each task set that was run. The per-arm summary and the verdict of a set use only the cells of that set; criteria and tokens of different task sets are never added together, and no combined verdict is given.
+
 Let `C(arm)` be the criteria met summed over all graded cells and `T(arm)` the mean tokens per cell (cells with `n/a` excluded). When arms have different graded denominators (excluded cells), compare the share `C/denominator` instead of the sum.
 
 Verdict over the `web` arm:
@@ -346,20 +497,25 @@ Written to `benchmark/BENCHMARK-RESULTS-<YYYY-MM-DD>.md`:
 |-----------|-------|
 | Subject model | <haiku | sonnet> |
 | Grader model | sonnet |
-| Tasks | 12 |
+| Task sets run | <llms | docfx | llms, docfx> |
+| Tasks | <llms: 12 | docfx: 6 | llms: 12, docfx: 6> |
 | Runs per cell | 1 |
 | Cells run | <n> (<n> discarded and repeated, <n> excluded) |
 
 ## Verdict
 
+One "Verdict" section per task set that was run (heading `## Verdict - set <llms | docfx>`):
+
 | Comparison | Verdict | Sample |
 |------------|---------|--------|
-| snotra vs web | <adds value | no measured value> | <model>, 12 tasks, 1 run per cell |
-| snotra vs none | <adds value | no measured value> | <model>, 12 tasks, 1 run per cell |
+| snotra vs web | <adds value | no measured value> | <model>, <12 | 6> tasks, 1 run per cell |
+| snotra vs none | <adds value | no measured value> | <model>, <12 | 6> tasks, 1 run per cell |
 
 Remarks: <one line, interpretation only>
 
 ## Per-arm summary
+
+One "Per-arm summary" per task set that was run (heading `## Per-arm summary - set <llms | docfx>`):
 
 | Arm | Criteria met | Share | Mean tokens | Mean tool calls | Tokens minus none |
 |-----|--------------|-------|-------------|-----------------|-------------------|
@@ -369,10 +525,17 @@ Remarks: <one line, interpretation only>
 
 ## Per-task results
 
+The set `llms` in one table (rows T01 to T12), the set `docfx` in its own table (rows D01 to D06). A table is written only for a set that was run.
+
 | Task | Kind | none (met/total, tokens, calls) | web (met/total, tokens, calls) | snotra (met/total, tokens, calls) |
 |------|------|---------------------------------|--------------------------------|-----------------------------------|
 | T01 | terp | 1/3, 8200, 0 | ... | ... |
 | ... (one row per task, T01 to T12) | | | | |
+
+| Task | Area | none (met/total, tokens, calls) | web (met/total, tokens, calls) | snotra (met/total, tokens, calls) |
+|------|------|---------------------------------|--------------------------------|-----------------------------------|
+| D01 | shutdown | ... | ... | ... |
+| ... (one row per task, D01 to D06) | | | | |
 
 ## Discarded and excluded cells
 
@@ -392,8 +555,8 @@ Per task, the rubric and the grader's per-criterion grades with reasons, per ans
 ## Rules
 
 1. Never edit this plan during a run. The skill leaves `benchmark/BENCHMARK-PLAN.md` unchanged.
-2. No task is dropped or reworded because of its result. All 12 tasks appear in every report.
+2. No task is dropped or reworded because of its result. All tasks of every set that was run appear in the report (12 for the set `llms`, 6 for the set `docfx`).
 3. The grader never sees the arm or the tool-call list. Arms are mapped back only after grading.
 4. Metrics come from the harness usage data, not from the subject's own statements.
-5. The verdict comes from the decision rule only.
+5. The verdict comes from the decision rule only, per task set; the sets are never combined.
 6. The benchmark is started by the user with `/value-benchmark`, never automatically.
