@@ -21,11 +21,11 @@ public sealed class RetrievalBaselineTests
     }
 
     [Theory]
-    [InlineData(QueryCategory.Keyword, 1, 0.600)]
+    [InlineData(QueryCategory.Keyword, 1, 0.700)]
     [InlineData(QueryCategory.Keyword, 5, 1.000)]
-    [InlineData(QueryCategory.NaturalLanguage, 5, 0.700)]
-    [InlineData(QueryCategory.CrossSource, 5, 0.625)]
-    [InlineData(QueryCategory.Paraphrase, 5, 0.300)]
+    [InlineData(QueryCategory.NaturalLanguage, 5, 0.900)]
+    [InlineData(QueryCategory.CrossSource, 5, 0.875)]
+    [InlineData(QueryCategory.Paraphrase, 5, 0.900)]
     public void A_category_stays_at_or_above_its_floor(QueryCategory category, int k, double floor)
     {
         IReadOnlyList<int?> ranks = [.. Run().Where(r => !r.Query.HoldOut && r.Query.Category == category).Select(r => r.Rank)];
@@ -38,7 +38,7 @@ public sealed class RetrievalBaselineTests
     {
         IReadOnlyList<int?> ranks = [.. Run().Where(r => !r.Query.HoldOut).Select(r => r.Rank)];
 
-        AssertFloor("Overall", 5, 0.700, RetrievalMetrics.HitAt(ranks, 5));
+        AssertFloor("Overall", 5, 0.900, RetrievalMetrics.HitAt(ranks, 5));
     }
 
     private static void AssertFloor(string name, int k, double floor, double measured) =>

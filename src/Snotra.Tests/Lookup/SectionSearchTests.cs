@@ -20,7 +20,7 @@ public sealed class SectionSearchTests
     [Fact]
     public void Function_words_are_left_out_of_a_query_that_has_other_words()
     {
-        Assert.Equal(["write", "startup", "gate"], SectionSearch.Terms("How do I write a startup gate?"));
+        Assert.Equal(["writ", "startup", "gat"], SectionSearch.Terms("How do I write a startup gate?"));
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class SectionSearchTests
     [Fact]
     public void Query_terms_are_folded_and_not_repeated()
     {
-        Assert.Equal(["actor", "ivalidateoption", "validate", "option"], SectionSearch.Terms("actors Actor IValidateOptions options"));
+        Assert.Equal(["actor", "ivalidateopt", "validat", "opt"], SectionSearch.Terms("actors Actor IValidateOptions options"));
     }
 
     [Fact]
@@ -95,6 +95,42 @@ public sealed class SectionSearchTests
         var hit = Assert.Single(Search(pages, "actors"));
 
         Assert.Equal("/a.md", hit.Path);
+    }
+
+    [Fact]
+    public void A_verb_in_the_query_matches_its_gerund_in_a_heading()
+    {
+        var pages = new CachedLibrary()
+            .AddPage(CachedLibrary.Rich, "/design.md", "# Design\n\n## Naming\n\nUse kebab case.", "Design")
+            .AddPage(CachedLibrary.Rich, "/other.md", "# Other\n\n## Lifetime\n\nActors live long.", "Other");
+
+        var hits = Search(pages, "how should I name actors");
+
+        Assert.Equal("/design.md - Naming", Found(hits)[0]);
+    }
+
+    [Theory]
+    [InlineData("Validation runs at startup.", "validate")]
+    [InlineData("The actor is stopped.", "stop")]
+    public void A_word_matches_its_other_forms(string body, string query)
+    {
+        var pages = new CachedLibrary().AddPage(CachedLibrary.Rich, "/a.md", body, "A");
+
+        var hit = Assert.Single(Search(pages, query));
+
+        Assert.Equal("/a.md", hit.Path);
+    }
+
+    [Fact]
+    public void A_heading_match_outranks_repetition_in_a_short_body()
+    {
+        var pages = new CachedLibrary()
+            .AddPage(CachedLibrary.Rich, "/members.md", "# Members\n\n## Extensions\n\nSprocket and sprocket.", "Members")
+            .AddPage(CachedLibrary.Rich, "/guide.md", $"# Guide\n\n## Sprocket rules\n\nInject the sprocket. {string.Concat(Enumerable.Repeat("lorem ipsum dolor sit amet ", 6))}", "Guide");
+
+        var hits = Search(pages, "sprocket");
+
+        Assert.Equal(["/guide.md - Sprocket rules", "/members.md - Extensions"], Found(hits));
     }
 
     [Fact]
@@ -162,9 +198,9 @@ public sealed class SectionSearchTests
     {
         var body = "needlework " + string.Concat(Enumerable.Repeat("filler ", 19)) + "needle tail";
         var section = new DocSection(2, "Sewing", body, $"## Sewing\n\n{body}");
-        var statistics = new SearchStatistics(10, new Dictionary<string, double> { ["filler"] = 0.1, ["needle"] = 2.0 });
+        var statistics = new SearchStatistics(10, new Dictionary<string, double> { ["filler"] = 0.1, ["needl"] = 2.0 });
 
-        var excerpt = SectionSearch.Excerpt(section, ["filler", "needle"], statistics);
+        var excerpt = SectionSearch.Excerpt(section, SectionSearch.Terms("filler needle"), statistics);
 
         Assert.Equal("...ler filler filler filler filler filler filler filler filler needle tail", excerpt);
     }

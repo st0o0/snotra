@@ -13,6 +13,7 @@ internal static class SectionSearch
     private const double LengthNormalisation = 0.75;
     private const double PageShare = 0.5;
     private const double PartShare = 0.5;
+    private const double HeadingShare = 0.25;
     private const int ExcerptLength = 200;
     private const int ExcerptLeadIn = 60;
 
@@ -46,7 +47,9 @@ internal static class SectionSearch
 
         var weights = new Dictionary<string, double>(StringComparer.Ordinal);
         var length = Add(weights, section.Heading, HeadingWeight) + Add(weights, section.Body, BodyWeight);
-        return new IndexedSection(page, section, weights, pageWeights, length);
+        var headingTerms = new Dictionary<string, double>(StringComparer.Ordinal);
+        Add(headingTerms, section.Heading, HeadingWeight);
+        return new IndexedSection(page, section, weights, pageWeights, length, headingTerms.Keys.ToHashSet(StringComparer.Ordinal));
     }
 
     public static SearchStatistics Statistics(IReadOnlyList<IndexedSection> sections, IReadOnlyList<string> terms)
@@ -73,6 +76,12 @@ internal static class SectionSearch
             if (section.Weights.TryGetValue(term, out var weight))
             {
                 score += statistics.Rarity[term] * weight / (weight + damping);
+            }
+
+            // A word in the heading says what the section is about, however long the section is.
+            if (section.HeadingTerms.Contains(term))
+            {
+                score += HeadingShare * statistics.Rarity[term];
             }
 
             // What the page is about counts for each of its sections, but less than the section's own words

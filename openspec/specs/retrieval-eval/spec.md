@@ -79,13 +79,13 @@ A snapshot test SHALL record the overall metrics, the metrics per category, the 
 - **THEN** it is no longer a miss: its rank is 5 or better
 
 ### Requirement: Quality floors
-A test SHALL fail when the retrieval metrics over the golden queries that are not hold-out fall below these floors: keyword hit@1 0.600 and hit@5 1.000, natural language hit@5 0.700, cross-source hit@5 0.625, paraphrase hit@5 0.300, overall hit@5 0.700.
+A test SHALL fail when the retrieval metrics over the golden queries that are not hold-out fall below these floors: keyword hit@1 0.700 and hit@5 1.000, natural language hit@5 0.900, cross-source hit@5 0.875, paraphrase hit@5 0.900, overall hit@5 0.900.
 
 #### Scenario: Floors hold
 - **WHEN** the evaluation runs on the approved ranking
 - **THEN** every floor is met
 
 #### Scenario: A floor is broken
-- **WHEN** a change to search lowers natural language hit@5 below 0.700
+- **WHEN** a change to search lowers natural language hit@5 below 0.900
 - **THEN** the floor test fails and names the category, the metric, the floor and the measured value
 

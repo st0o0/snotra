@@ -14,7 +14,7 @@ public sealed class TokenizerTests
 
     [Theory]
     [InlineData("Backoff", new[] { "backoff" })]
-    [InlineData("IValidateOptions", new[] { "ivalidateoption", "validate", "option" })]
+    [InlineData("IValidateOptions", new[] { "ivalidateopt", "validat", "opt" })]
     [InlineData("BackoffSupervisor", new[] { "backoffsupervisor", "backoff", "supervisor" })]
     [InlineData("HTTPClient", new[] { "httpclient", "http", "client" })]
     [InlineData("llms", new[] { "llm" })]
@@ -43,5 +43,33 @@ public sealed class TokenizerTests
     public void A_plural_folds_to_its_singular(string word, string expected)
     {
         Assert.Equal(expected, Tokenizer.Fold(word));
+    }
+
+    [Theory]
+    [InlineData("name", "nam")]
+    [InlineData("naming", "nam")]
+    [InlineData("named", "nam")]
+    [InlineData("validate", "validat")]
+    [InlineData("validation", "validat")]
+    [InlineData("validations", "validat")]
+    [InlineData("stopped", "stop")]
+    [InlineData("stopping", "stop")]
+    [InlineData("blocking", "block")]
+    [InlineData("calling", "call")]
+    [InlineData("passing", "pass")]
+    public void The_forms_of_a_word_fold_to_one_stem(string word, string expected)
+    {
+        Assert.Equal(expected, Tokenizer.Fold(word));
+    }
+
+    [Theory]
+    [InlineData("red")]
+    [InlineData("king")]
+    [InlineData("seed")]
+    [InlineData("lion")]
+    [InlineData("tie")]
+    public void A_short_word_stays_whole(string word)
+    {
+        Assert.Equal(word, Tokenizer.Fold(word));
     }
 }
