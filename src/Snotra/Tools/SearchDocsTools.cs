@@ -18,9 +18,9 @@ public sealed class SearchDocsTools
         _library = library;
     }
 
-    [McpServerTool(Name = "search_docs"), Description("Search the documentation sources by keywords. Returns the best matching sections with source, page path, heading and a short excerpt, ranked by relevance (a keyword in a heading counts most). Prefer it over guessing: use it first when you need to know how something is done, then call read_page with the returned source, path and heading for the full text.")]
+    [McpServerTool(Name = "search_docs"), Description("Search the documentation sources with a question or keywords. Returns the best matching sections with source, page path, heading and a short excerpt, ranked by relevance (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then call read_page with the returned source, path and heading for the full text.")]
     public string SearchDocs(
-        [Description("Keywords to look for, for example 'sealed records' or 'actor supervision'.")] string query,
+        [Description("A question or keywords, for example 'how do I restart an actor after a failure' or 'sealed records'.")] string query,
         [Description("Name of one source to search. Omit to search all loaded sources.")] string? source = null,
         [Description("Maximum number of sections to return (default 5, at most 25).")] int limit = 5)
     {

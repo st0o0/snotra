@@ -163,7 +163,7 @@ public sealed class DocfxSourceTests
         var library = new DocumentationLibrary(new ActiveSources([definition]), _factory);
 
         var pages = library.Pages(library.Sources[0])!;
-        var hits = library.Search(library.Sources, ["basics"], 5);
+        var hits = library.Search(library.Sources, SectionSearch.Terms("basics"), 5);
 
         Assert.Contains(pages, p => p.Path == "/articles/streams/basics.html");
         Assert.DoesNotContain(pages, p => p.Path == "/articles/actors/missing.html");
@@ -256,7 +256,7 @@ public sealed class DocfxSourceTests
         await RefreshAsync();
         var library = new DocumentationLibrary(new ActiveSources([_definition]), _factory);
 
-        var hits = library.Search(library.Sources, ["creating"], 5);
+        var hits = library.Search(library.Sources, SectionSearch.Terms("creating"), 5);
 
         var hit = Assert.Single(hits, h => h.Heading == "Creating Actors");
         Assert.Equal("akka", hit.Source);

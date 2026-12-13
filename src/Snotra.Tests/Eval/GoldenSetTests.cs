@@ -9,14 +9,30 @@ public sealed class GoldenSetTests
     [InlineData(QueryCategory.CrossSource)]
     public void Every_category_has_at_least_five_queries(QueryCategory category)
     {
-        Assert.True(GoldenSet.Queries.Count(q => q.Category == category) >= 5, $"{category} has fewer than 5 queries");
+        Assert.True(GoldenSet.Queries.Count(q => q.Category == category && !q.HoldOut) >= 5, $"{category} has fewer than 5 queries");
     }
 
     [Fact]
     public void The_set_has_between_thirty_and_forty_queries_and_none_without_category_or_target()
     {
-        Assert.InRange(GoldenSet.Queries.Count, 30, 40);
+        Assert.InRange(GoldenSet.Queries.Count(q => !q.HoldOut), 30, 40);
         Assert.Equal([], GoldenSet.Queries.Where(q => q.Category == QueryCategory.Unknown || q.Targets.Count == 0).Select(q => q.Query));
+    }
+
+    [Theory]
+    [InlineData(QueryCategory.Keyword)]
+    [InlineData(QueryCategory.NaturalLanguage)]
+    [InlineData(QueryCategory.Paraphrase)]
+    [InlineData(QueryCategory.CrossSource)]
+    public void Every_category_has_at_least_two_hold_out_queries(QueryCategory category)
+    {
+        Assert.True(GoldenSet.Queries.Count(q => q.Category == category && q.HoldOut) >= 2, $"{category} has fewer than 2 hold-out queries");
+    }
+
+    [Fact]
+    public void There_are_at_least_ten_hold_out_queries()
+    {
+        Assert.True(GoldenSet.Queries.Count(q => q.HoldOut) >= 10, $"only {GoldenSet.Queries.Count(q => q.HoldOut)} hold-out queries");
     }
 
     [Fact]

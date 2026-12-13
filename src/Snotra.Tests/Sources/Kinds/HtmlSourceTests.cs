@@ -149,7 +149,7 @@ public sealed class HtmlSourceTests
         await RefreshAsync();
         var library = new DocumentationLibrary(new ActiveSources([_definition]), Factory());
 
-        var hits = library.Search(library.Sources, ["installing"], 5);
+        var hits = library.Search(library.Sources, SectionSearch.Terms("installing"), 5);
 
         var hit = Assert.Single(hits);
         Assert.Equal(("web", "/a", "Installing the widget"), (hit.Source, hit.Path, hit.Heading));

@@ -8,18 +8,21 @@ internal static class RetrievalReport
     public static string Build(IReadOnlyList<QueryResult> results)
     {
         var report = new StringBuilder();
-        report.AppendLine(Metrics("Overall", results));
+        IReadOnlyList<QueryResult> tuned = [.. results.Where(r => !r.Query.HoldOut)];
+        report.AppendLine(Metrics("Overall", tuned));
         foreach (var category in Enum.GetValues<QueryCategory>().Where(c => c != QueryCategory.Unknown))
         {
-            report.AppendLine(Metrics(category.ToString(), [.. results.Where(r => r.Query.Category == category)]));
+            report.AppendLine(Metrics(category.ToString(), [.. tuned.Where(r => r.Query.Category == category)]));
         }
+
+        report.AppendLine(Metrics("HoldOut", [.. results.Where(r => r.Query.HoldOut)]));
 
         report.AppendLine();
         foreach (var result in results)
         {
             var rank = result.Rank is { } r ? r.ToString(CultureInfo.InvariantCulture) : "-";
             var top = result.Top is { } hit ? $"[{hit.Source}] {hit.Path} - {hit.Heading}" : "(no result)";
-            report.AppendLine($"{result.Query.Category} | rank {rank} | {result.Query.Query} | {top}");
+            report.AppendLine($"{(result.Query.HoldOut ? "HoldOut/" : string.Empty)}{result.Query.Category} | rank {rank} | {result.Query.Query} | {top}");
         }
 
         return report.ToString();

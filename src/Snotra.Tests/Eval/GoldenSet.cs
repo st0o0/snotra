@@ -61,7 +61,23 @@ internal static class GoldenSet
         CrossSource("how to write a setup class and list it in the host", Anvil("/terp/usage.md", "1. One setup per concern, listed explicitly"), Terp("/terp/setups.md")),
         CrossSource("how do I look up a registered actor", Anvil("/terp/usage.md", "3. Resolve actors by marker, never pass `IActorRef` through constructors"), Terp("/akka/registry.md", "Registry lookups")),
         CrossSource("what to use instead of a hand-written backoff helper", Anvil("/terp/usage.md", "Before adding a helper"), Terp("/utilities/resilience.md")),
+
+        // Hold-out: written after the ranking change without running them first, to check the gain is not fitted to the queries above.
+        HoldOut(Keyword("ValidationFailures", Terp("/terp/options.md"), Terp("/api/Terp.Options.ValidationFailures.md"))),
+        HoldOut(Keyword("ArchUnitNET", Anvil("/testing/architecture-tests.md"))),
+        HoldOut(Keyword("EntityRegionOptions", Terp("/akka/entity-region.md"), Terp("/api/Terp.Akka.Entities.EntityRegionOptions.md"))),
+        HoldOut(Natural("how do I add metrics to a service", Anvil("/observability/metrics.md"), Terp("/diagnostics.md"))),
+        HoldOut(Natural("where do I put the GitHub Actions workflow", Anvil("/ci/github-actions.md"))),
+        HoldOut(Natural("how do I persist actor state with snapshots", Anvil("/akka/persistence.md"), Anvil("/akka/state-management.md"))),
+        HoldOut(Paraphrase("check that surviving mutants are killed by tests", Anvil("/testing/mutation-testing.md"))),
+        HoldOut(Paraphrase("enforce layering rules between projects automatically", Anvil("/testing/architecture-tests.md"))),
+        HoldOut(Paraphrase("shape of request and response types for an endpoint", Anvil("/api/models-and-mapping.md"), Anvil("/api/minimal-api.md"))),
+        HoldOut(CrossSource("measure how long an http call takes", Terp("/diagnostics.md"), Anvil("/observability/metrics.md"))),
+        HoldOut(CrossSource("stop an idle entity actor", Terp("/akka/entity-region.md"), Anvil("/akka/cluster.md"))),
+        HoldOut(CrossSource("check a dependency is ready before the host starts", Terp("/terp/gates.md"), Anvil("/terp/usage.md"))),
     ];
+
+    private static GoldenQuery HoldOut(GoldenQuery query) => query with { HoldOut = true };
 
     private static GoldenTarget Anvil(string path, string? heading = null) => new("anvil", path, heading);
 

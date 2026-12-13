@@ -1,44 +1,57 @@
-﻿Overall: queries=38 hit@1=0.263 hit@5=0.447 mrr=0.339
-Keyword: queries=10 hit@1=0.900 hit@5=1.000 mrr=0.950
-NaturalLanguage: queries=10 hit@1=0.000 hit@5=0.100 mrr=0.050
-Paraphrase: queries=10 hit@1=0.100 hit@5=0.300 mrr=0.183
-CrossSource: queries=8 hit@1=0.000 hit@5=0.375 mrr=0.130
+﻿Overall: queries=38 hit@1=0.421 hit@5=0.868 mrr=0.602
+Keyword: queries=10 hit@1=0.600 hit@5=1.000 mrr=0.750
+NaturalLanguage: queries=10 hit@1=0.300 hit@5=0.700 mrr=0.483
+Paraphrase: queries=10 hit@1=0.400 hit@5=0.900 mrr=0.570
+CrossSource: queries=8 hit@1=0.375 hit@5=0.875 mrr=0.608
+HoldOut: queries=12 hit@1=0.917 hit@5=1.000 mrr=0.933
 
-Keyword | rank 1 | PipeTo | [anvil] /akka/actor-design.md - Async work: PipeTo, not ContinueWith
+Keyword | rank 2 | PipeTo | [anvil] /akka/streams.md - 3. No PipeTo inside streams
 Keyword | rank 1 | Unknown = 0 | [anvil] /csharp/enum-conventions.md - Every enum starts with `Unknown = 0`
 Keyword | rank 1 | IValidateOptions | [anvil] /config/options-pattern.md - Validation: IValidateOptions
-Keyword | rank 1 | TimeProvider | [anvil] /csharp/async-patterns.md - TimeProvider, not DateTime
-Keyword | rank 2 | BackoffSupervisor | [terp] /akka.md - What it adds
-Keyword | rank 1 | PortFinder | [terp] /utilities/helpers.md - PortFinder
+Keyword | rank 3 | TimeProvider | [terp] /api/Terp.DateTimeExtensions.md - `IsInFuture`
+Keyword | rank 1 | BackoffSupervisor | [terp] /akka/backoff.md - Backoff helpers
+Keyword | rank 3 | PortFinder | [terp] /api/Terp.Network.PortFinder.md - PortFinder
 Keyword | rank 1 | Stryker | [anvil] /testing/mutation-testing.md - Mutation Testing with Stryker.NET
-Keyword | rank 1 | AsyncLock | [terp] /utilities/helpers.md - AsyncLock
+Keyword | rank 3 | AsyncLock | [terp] /api/Terp.Threading.AsyncLock.md - AsyncLock
 Keyword | rank 1 | passivation | [terp] /akka/entity-region.md - Idle passivation
 Keyword | rank 1 | Directory.Build.props | [anvil] /getting-started/project-scaffolding.md - Directory.Build.props
-NaturalLanguage | rank 2 | how do I validate options at startup | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how should I name actors | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | what is the rule for enums that are stored in the database | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I test an actor without a real actor system | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I wait for async state in tests | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | when should I use cluster sharding | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I time an async operation | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I write a startup gate | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I find a free port for a test server | [anvil] /ai/claude-md.md - Hard rules block
-NaturalLanguage | rank - | how do I create a new project from a template | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | stop blocking threads while waiting on tasks | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank 3 | retry with increasing delays between attempts | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | make a record immutable and not inheritable | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | keep the clock out of code so tests are deterministic | [anvil] /akka/supervision.md - Backoff for persistent actors
-Paraphrase | rank 2 | restart a child actor after it crashes with a delay | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank 1 | convert one enum into another safely | [anvil] /csharp/enum-conventions.md - Enum-to-enum mapping: exhaustive `switch`
-Paraphrase | rank - | assertions that always pass and prove nothing | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | run the app in containers during development | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | which logger to use inside an actor versus a service | [anvil] /ai/claude-md.md - Hard rules block
-Paraphrase | rank - | fail the build on any compiler complaint | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank - | how to register an actor with backoff supervision | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank 3 | how to configure options with validation using setups | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank 4 | one actor system per host | [terp] /api.md - [Terp.Akka.Hosting](./Terp.Akka.Hosting.Namespace)
-CrossSource | rank 3 | entity region versus cluster sharding | [terp] /api.md - [Terp.Akka.Entities](./Terp.Akka.Entities.Namespace)
-CrossSource | rank - | how do I resolve actors with dependency injection | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank 8 | how to write a setup class and list it in the host | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank - | how do I look up a registered actor | [anvil] /ai/claude-md.md - Hard rules block
-CrossSource | rank - | what to use instead of a hand-written backoff helper | [anvil] /ai/claude-md.md - Hard rules block
+NaturalLanguage | rank 2 | how do I validate options at startup | [terp] /terp/options.md - Register options in a setup
+NaturalLanguage | rank - | how should I name actors | [terp] /akka/actor-system.md - Actor system
+NaturalLanguage | rank 2 | what is the rule for enums that are stored in the database | [anvil] /csharp/enum-conventions.md - Enum Conventions
+NaturalLanguage | rank 3 | how do I test an actor without a real actor system | [terp] /akka/actor-system.md - One actor system per host
+NaturalLanguage | rank 1 | how do I wait for async state in tests | [anvil] /testing/philosophy.md - No `Thread.Sleep` / `Task.Delay`
+NaturalLanguage | rank - | when should I use cluster sharding | [anvil] /akka/cluster.md - Cluster & Sharding
+NaturalLanguage | rank 1 | how do I time an async operation | [terp] /diagnostics.md - Time an async operation with TimeAsync
+NaturalLanguage | rank - | how do I write a startup gate | [terp] /getting-started.md - Getting started
+NaturalLanguage | rank 2 | how do I find a free port for a test server | [terp] /api/Terp.Network.PortFinder.md - `FindFreeLocalPort`
+NaturalLanguage | rank 1 | how do I create a new project from a template | [anvil] /getting-started/project-scaffolding.md - Template repositories
+Paraphrase | rank 2 | stop blocking threads while waiting on tasks | [terp] /utilities/helpers.md - Cancellation
+Paraphrase | rank 1 | retry with increasing delays between attempts | [terp] /utilities/resilience.md - Delays
+Paraphrase | rank 3 | make a record immutable and not inheritable | [anvil] /csharp/type-design.md - Records for data
+Paraphrase | rank 1 | keep the clock out of code so tests are deterministic | [anvil] /csharp/async-patterns.md - TimeProvider, not DateTime
+Paraphrase | rank 1 | restart a child actor after it crashes with a delay | [terp] /akka/backoff.md - Backoff helpers
+Paraphrase | rank 5 | convert one enum into another safely | [anvil] /api/models-and-mapping.md - Enum mapping rules
+Paraphrase | rank 3 | assertions that always pass and prove nothing | [anvil] /testing/assertions.md - Assertion Conventions
+Paraphrase | rank 3 | run the app in containers during development | [anvil] /getting-started/dev-environment.md - Never `dotnet run` the app
+Paraphrase | rank 1 | which logger to use inside an actor versus a service | [anvil] /observability/logging.md - Which logger
+Paraphrase | rank - | fail the build on any compiler complaint | [anvil] /ci/build.md - Steps
+CrossSource | rank 4 | how to register an actor with backoff supervision | [anvil] /terp/usage.md - 4. Backoff comes from Terp
+CrossSource | rank 1 | how to configure options with validation using setups | [terp] /terp/options.md - Options with setups
+CrossSource | rank 1 | one actor system per host | [terp] /akka/actor-system.md - One actor system per host
+CrossSource | rank 2 | entity region versus cluster sharding | [anvil] /akka/cluster.md - Cluster & Sharding
+CrossSource | rank 1 | how do I resolve actors with dependency injection | [terp] /akka/resolve.md - Resolve actors
+CrossSource | rank 2 | how to write a setup class and list it in the host | [terp] /terp.md - Hosting
+CrossSource | rank 2 | how do I look up a registered actor | [terp] /akka/registry.md - Registry and context
+CrossSource | rank 9 | what to use instead of a hand-written backoff helper | [terp] /akka/backoff.md - Backoff helpers
+HoldOut/Keyword | rank 1 | ValidationFailures | [terp] /api/Terp.Options.ValidationFailures.md - `ValidationFailures`
+HoldOut/Keyword | rank 1 | ArchUnitNET | [anvil] /testing/architecture-tests.md - Architecture Tests with ArchUnitNET
+HoldOut/Keyword | rank 1 | EntityRegionOptions | [terp] /api/Terp.Akka.Entities.EntityRegionOptions.md - EntityRegionOptions
+HoldOut/NaturalLanguage | rank 1 | how do I add metrics to a service | [terp] /diagnostics.md - Tag the HTTP client metrics
+HoldOut/NaturalLanguage | rank 1 | where do I put the GitHub Actions workflow | [anvil] /ci/github-actions.md - GitHub Actions
+HoldOut/NaturalLanguage | rank 1 | how do I persist actor state with snapshots | [anvil] /akka/persistence.md - Snapshots
+HoldOut/Paraphrase | rank 1 | check that surviving mutants are killed by tests | [anvil] /testing/mutation-testing.md - Equivalent mutants
+HoldOut/Paraphrase | rank 1 | enforce layering rules between projects automatically | [anvil] /testing/architecture-tests.md - Do not over-constrain
+HoldOut/Paraphrase | rank 1 | shape of request and response types for an endpoint | [anvil] /api/minimal-api.md - Lambda shape
+HoldOut/CrossSource | rank 5 | measure how long an http call takes | [terp] /api/Terp.Akka.Entities.EntityRegionOptions.md - `PassivationTimeout`
+HoldOut/CrossSource | rank 1 | stop an idle entity actor | [terp] /akka/entity-region.md - Options
+HoldOut/CrossSource | rank 1 | check a dependency is ready before the host starts | [terp] /terp/gates.md - When gates run

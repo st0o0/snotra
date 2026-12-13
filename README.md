@@ -78,7 +78,7 @@ URLs passed as arguments are added to the project's sources for that run. The se
 | Tool | Returns |
 |------|---------|
 | `list_pages(source?)` | Pages per source with title, path and description |
-| `search_docs(query, source?, limit?)` | Best matching sections with source, page, heading and an excerpt |
+| `search_docs(query, source?, limit?)` | Best matching sections for a question or keywords, with source, page, heading and an excerpt |
 | `read_page(source, path, heading?)` | A whole page, or one section of it |
 
 ## Build

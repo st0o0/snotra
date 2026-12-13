@@ -1,3 +1,4 @@
+using Snotra.Lookup;
 using Snotra.Models;
 using Snotra.Tests.Support;
 
@@ -17,7 +18,7 @@ public sealed class DocumentationLibraryTests
 
         library.Pages(source);
         library.Pages(source);
-        library.Search([source], ["buffers"], 5);
+        library.Search([source], SectionSearch.Terms("buffers"), 5);
 
         Assert.Equal(1, source.ListPagesCalls);
     }
@@ -27,7 +28,7 @@ public sealed class DocumentationLibraryTests
     {
         var source = Source();
         var library = FakeLibrary.Build(source);
-        library.Search([source], ["buffers"], 5);
+        library.Search([source], SectionSearch.Terms("buffers"), 5);
 
         library.Invalidate(source.Definition);
         library.Pages(source);

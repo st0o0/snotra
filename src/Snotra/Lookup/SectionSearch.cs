@@ -1,47 +1,93 @@
-using System.Text;
 using Snotra.Models;
 
 namespace Snotra.Lookup;
 
+/// <summary>Ranks sections against a query with BM25 over whole words, weighted by where a word stands.</summary>
 internal static class SectionSearch
 {
-    private const int HeadingBoost = 10;
+    private const int BodyWeight = 1;
+    private const int HeadingWeight = 3;
+    private const int TitleWeight = 2;
+    private const int DescriptionWeight = 1;
+    private const double Saturation = 1.2;
+    private const double LengthNormalisation = 0.75;
+    private const double PageShare = 0.5;
+    private const double PartShare = 0.5;
     private const int ExcerptLength = 200;
     private const int ExcerptLeadIn = 60;
 
+    /// <summary>The terms a query is searched by. Function words are left out unless the query has nothing else.</summary>
     public static IReadOnlyList<string> Terms(string query)
     {
-        var terms = new List<string>();
-        var word = new StringBuilder();
+        var all = new List<string>();
+        var content = new List<string>();
 
-        foreach (var c in query)
+        foreach (var word in Tokenizer.Words(query))
         {
-            if (char.IsLetterOrDigit(c))
+            var isStopWord = StopWords.Contains(word.Text);
+            foreach (var form in Tokenizer.Forms(word.Text))
             {
-                word.Append(char.ToLowerInvariant(c));
-                continue;
+                AddOnce(all, form);
+                if (!isStopWord)
+                {
+                    AddOnce(content, form);
+                }
             }
-
-            AddTerm(terms, word);
         }
 
-        AddTerm(terms, word);
-        return terms;
+        return content.Count > 0 ? content : all;
     }
 
-    public static int Score(DocSection section, IReadOnlyList<string> terms)
+    public static IndexedSection Index(PageEntry page, DocSection section)
     {
-        var score = 0;
+        var pageWeights = new Dictionary<string, double>(StringComparer.Ordinal);
+        Add(pageWeights, page.Title, TitleWeight);
+        Add(pageWeights, page.Description, DescriptionWeight);
+
+        var weights = new Dictionary<string, double>(StringComparer.Ordinal);
+        var length = Add(weights, section.Heading, HeadingWeight) + Add(weights, section.Body, BodyWeight);
+        return new IndexedSection(page, section, weights, pageWeights, length);
+    }
+
+    public static SearchStatistics Statistics(IReadOnlyList<IndexedSection> sections, IReadOnlyList<string> terms)
+    {
+        var rarity = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var term in terms)
         {
-            score += Count(section.Body, term);
-            score += Count(section.Heading, term) * HeadingBoost;
+            var containing = sections.Count(s => s.Weights.ContainsKey(term) || s.PageWeights.ContainsKey(term));
+            rarity[term] = Math.Log(1 + ((sections.Count - containing + 0.5) / (containing + 0.5)));
+        }
+
+        var averageLength = sections.Count == 0 ? 0 : sections.Average(s => s.Length);
+        return new SearchStatistics(averageLength, rarity);
+    }
+
+    public static double Score(IndexedSection section, IReadOnlyList<string> terms, SearchStatistics statistics)
+    {
+        var relativeLength = statistics.AverageLength > 0 ? section.Length / statistics.AverageLength : 1;
+        var damping = Saturation * (1 - LengthNormalisation + (LengthNormalisation * relativeLength));
+
+        var score = 0.0;
+        foreach (var term in terms)
+        {
+            if (section.Weights.TryGetValue(term, out var weight))
+            {
+                score += statistics.Rarity[term] * weight / (weight + damping);
+            }
+
+            // What the page is about counts for each of its sections, but less than the section's own words
+            // and without the bonus a short section gets.
+            if (section.PageWeights.TryGetValue(term, out var pageWeight))
+            {
+                score += PageShare * statistics.Rarity[term] * pageWeight / (pageWeight + Saturation);
+            }
         }
 
         return score;
     }
 
-    public static string Excerpt(DocSection section, IReadOnlyList<string> terms)
+    /// <summary>A short piece of the section body around the rarest query term it contains.</summary>
+    public static string Excerpt(DocSection section, IReadOnlyList<string> terms, SearchStatistics statistics)
     {
         var text = string.Join(' ', section.Body.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         if (text.Length == 0)
@@ -49,47 +95,55 @@ internal static class SectionSearch
             return section.Heading;
         }
 
-        var first = -1;
-        foreach (var term in terms)
-        {
-            var at = text.IndexOf(term, StringComparison.OrdinalIgnoreCase);
-            if (at >= 0 && (first < 0 || at < first))
-            {
-                first = at;
-            }
-        }
-
-        var start = Math.Max(0, first - ExcerptLeadIn);
+        var start = Math.Max(0, Anchor(text, terms, statistics) - ExcerptLeadIn);
         var length = Math.Min(ExcerptLength, text.Length - start);
         var excerpt = text.Substring(start, length);
         return (start > 0 ? "..." : string.Empty) + excerpt + (start + length < text.Length ? "..." : string.Empty);
     }
 
-    private static void AddTerm(List<string> terms, StringBuilder word)
+    private static int Anchor(string text, IReadOnlyList<string> terms, SearchStatistics statistics)
     {
-        if (word.Length == 0)
+        var words = Tokenizer.Words(text);
+        foreach (var term in terms.OrderByDescending(t => statistics.Rarity[t]))
         {
-            return;
+            foreach (var word in words)
+            {
+                if (Tokenizer.Forms(word.Text).Contains(term))
+                {
+                    return word.Start;
+                }
+            }
         }
 
-        var term = word.ToString();
-        word.Clear();
+        return 0;
+    }
+
+    private static int Add(Dictionary<string, double> weights, string? text, int weight)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        var words = Tokenizer.Words(text);
+        foreach (var word in words)
+        {
+            // The first form is the whole word; the others are parts of an identifier and count half.
+            var forms = Tokenizer.Forms(word.Text);
+            for (var i = 0; i < forms.Count; i++)
+            {
+                weights[forms[i]] = weights.GetValueOrDefault(forms[i]) + (i == 0 ? weight : weight * PartShare);
+            }
+        }
+
+        return words.Count;
+    }
+
+    private static void AddOnce(List<string> terms, string term)
+    {
         if (!terms.Contains(term))
         {
             terms.Add(term);
         }
-    }
-
-    private static int Count(string text, string term)
-    {
-        var count = 0;
-        var at = 0;
-        while ((at = text.IndexOf(term, at, StringComparison.OrdinalIgnoreCase)) >= 0)
-        {
-            count++;
-            at += term.Length;
-        }
-
-        return count;
     }
 }

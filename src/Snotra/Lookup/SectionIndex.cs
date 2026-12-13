@@ -37,7 +37,7 @@ internal sealed class SectionIndex
 
             foreach (var section in MarkdownSections.Parse(text))
             {
-                sections.Add(new IndexedSection(page, section));
+                sections.Add(SectionSearch.Index(page, section));
             }
         }
 

@@ -81,7 +81,8 @@ public sealed class DocumentationLibrary
 
     public IReadOnlyList<SectionHit> Search(IReadOnlyList<IDocSource> sources, IReadOnlyList<string> terms, int limit)
     {
-        var hits = new List<SectionHit>();
+        var sourceNames = new List<string>();
+        var sections = new List<IndexedSection>();
         foreach (var source in sources.Where(s => s.IsSearchable))
         {
             var pages = Pages(source);
@@ -90,22 +91,27 @@ public sealed class DocumentationLibrary
                 continue;
             }
 
-            foreach (var (page, section) in _sectionIndex.Sections(source, pages))
+            foreach (var section in _sectionIndex.Sections(source, pages))
             {
-                var score = SectionSearch.Score(section, terms);
-                if (score > 0)
-                {
-                    hits.Add(new SectionHit(
-                        source.Definition.Name,
-                        page.Path,
-                        section.Level == 0 ? page.Title : section.Heading,
-                        SectionSearch.Excerpt(section, terms),
-                        score));
-                }
+                sourceNames.Add(source.Definition.Name);
+                sections.Add(section);
             }
         }
 
-        return hits.OrderByDescending(h => h.Score).Take(limit).ToList();
+        // Rarity and average length come from the sections searched, so a search in one source ranks by that source.
+        var statistics = SectionSearch.Statistics(sections, terms);
+        return sections
+            .Select((section, index) => (Section: section, Source: sourceNames[index], Score: SectionSearch.Score(section, terms, statistics)))
+            .Where(candidate => candidate.Score > 0)
+            .OrderByDescending(candidate => candidate.Score)
+            .Take(limit)
+            .Select(candidate => new SectionHit(
+                candidate.Source,
+                candidate.Section.Page.Path,
+                candidate.Section.Section.Level == 0 ? candidate.Section.Page.Title : candidate.Section.Section.Heading,
+                SectionSearch.Excerpt(candidate.Section.Section, terms, statistics),
+                candidate.Score))
+            .ToList();
     }
 
     public string? Section(string pageText, string heading) => MarkdownSections.Extract(pageText, heading);
