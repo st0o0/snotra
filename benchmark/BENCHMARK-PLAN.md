@@ -2,7 +2,7 @@
 
 Does an agent with snotra produce more convention-compliant answers, or cheaper ones, than an agent with no documentation access or an agent that fetches the same sites over the web? This plan fixes the tasks, rubrics, arms, metrics and decision rule before the first run. The `/value-benchmark` skill executes it.
 
-The benchmark is indicative, not statistically significant: the task set `llms` has 12 tasks, the task set `docfx` has 6 tasks, 1 run per cell. Every report states its sample size next to the verdict.
+The benchmark is indicative, not statistically significant: the task set `llms` has 12 tasks, the task set `docfx` has 6 tasks. A cell (one task in one arm) is run once by default; it may be run more than once ("runs per cell", an integer from 1 to 5, chosen per invocation, default 1). Each run is a fresh subject with the identical prompt. Every report states its sample size, including the runs per cell, next to the verdict.
 
 The tasks are grouped into task sets. The set `llms` (T01 to T12) rests on `anvil` and `terp`, two sites that publish an `llms.txt`. The set `docfx` (D01 to D06) rests on the source `akka` (https://getakka.net, Akka.NET), a DocFX site that publishes no `llms.txt`. A run covers one set or both; results are always reported per set.
 
@@ -446,11 +446,11 @@ A tool call is a violation when:
 
 Not a violation: in the arms `web` and `snotra`, one `ToolSearch` call that only loads the arm's own tools. It counts towards the tool-call metric like any other call.
 
-A violating result is discarded and the cell is run once more. If the repeat also violates, the cell is excluded and recorded as `excluded (arm violation)`. Both are listed in the report.
+The arm check is applied to every run. A violating run is discarded and that run is repeated once with a fresh subject. If the repeat also violates, that run is excluded and recorded as `excluded (arm violation)`; the other runs of the cell stay. Both are listed in the report with the run number.
 
 ## Metrics
 
-Per task and arm, three metrics:
+Per task and arm, three metrics (with more than one run per cell: criteria summed over the graded runs of the cell, tokens and tool calls as means over its runs):
 
 | Metric | Source |
 |--------|--------|
@@ -458,11 +458,11 @@ Per task and arm, three metrics:
 | Total tokens of the subject | usage data the Agent tool reports for the finished subagent |
 | Tool calls of the subject | tool-call count the Agent tool reports for the finished subagent |
 
-The subject's own tool-call list is used only for the arm check and for the consistency check: when the harness count differs from the number of lines in the list, the cell is listed as a mismatch in the report (the harness count stays the metric).
+The subject's own tool-call list is used only for the arm check and for the consistency check: when the harness count differs from the number of lines in the list, the run is listed as a mismatch in the report (the harness count stays the metric).
 
-`n/a` handling: when the token count or tool-call count of a cell is not available, that value is recorded as `n/a`, excluded from the arm's mean of that metric, and the report states how many cells were excluded per arm and metric. A cell excluded for an arm violation is not graded and is left out of every sum and mean, including both the numerator and the denominator of the criteria count; the report states the denominator used per arm.
+`n/a` handling: when the token count or tool-call count of a run is not available, that value is recorded as `n/a`, excluded from the arm's mean of that metric, and the report states how many runs were excluded per arm and metric. A run excluded for an arm violation is not graded and is left out of every sum and mean, including both the numerator and the denominator of the criteria count; the other runs of its cell stay. The report states the denominator used per arm.
 
-Per-arm summary: criteria met (sum and share of total), mean tokens, mean tool calls. Cost of documentation access: each arm's mean tokens minus the `none` arm's mean tokens (all arms carry the same fixed overhead, so the difference is the cost of access).
+Per-arm summary: criteria met (sum over all graded runs of the arm and share of total), mean tokens and mean tool calls over all runs of the arm. With 1 run per cell this is the same as the sum over cells and the mean per cell. Cost of documentation access: each arm's mean tokens minus the `none` arm's mean tokens (all arms carry the same fixed overhead, so the difference is the cost of access).
 
 ## Decision rule
 
@@ -470,7 +470,7 @@ Fixed before the first run. The verdict is derived only from the per-arm summary
 
 The rule is applied separately to each task set that was run. The per-arm summary and the verdict of a set use only the cells of that set; criteria and tokens of different task sets are never added together, and no combined verdict is given.
 
-Let `C(arm)` be the criteria met summed over all graded cells and `T(arm)` the mean tokens per cell (cells with `n/a` excluded). When arms have different graded denominators (excluded cells), compare the share `C/denominator` instead of the sum.
+Let `C(arm)` be the criteria met summed over all graded runs and `T(arm)` the mean tokens per run (runs with `n/a` excluded). When arms have different graded denominators (excluded cells), compare the share `C/denominator` instead of the sum.
 
 Verdict over the `web` arm:
 
@@ -499,8 +499,8 @@ Written to `benchmark/BENCHMARK-RESULTS-<YYYY-MM-DD>.md`:
 | Grader model | sonnet |
 | Task sets run | <llms | docfx | llms, docfx> |
 | Tasks | <llms: 12 | docfx: 6 | llms: 12, docfx: 6> |
-| Runs per cell | 1 |
-| Cells run | <n> (<n> discarded and repeated, <n> excluded) |
+| Runs per cell | <1 to 5, from the invocation> |
+| Runs | <n> (<n> discarded and repeated, <n> excluded) |
 
 ## Verdict
 
@@ -508,8 +508,8 @@ One "Verdict" section per task set that was run (heading `## Verdict - set <llms
 
 | Comparison | Verdict | Sample |
 |------------|---------|--------|
-| snotra vs web | <adds value | no measured value> | <model>, <12 | 6> tasks, 1 run per cell |
-| snotra vs none | <adds value | no measured value> | <model>, <12 | 6> tasks, 1 run per cell |
+| snotra vs web | <adds value | no measured value> | <model>, <12 | 6> tasks, <r> run(s) per cell |
+| snotra vs none | <adds value | no measured value> | <model>, <12 | 6> tasks, <r> run(s) per cell |
 
 Remarks: <one line, interpretation only>
 
@@ -525,7 +525,7 @@ One "Per-arm summary" per task set that was run (heading `## Per-arm summary - s
 
 ## Per-task results
 
-The set `llms` in one table (rows T01 to T12), the set `docfx` in its own table (rows D01 to D06). A table is written only for a set that was run.
+The set `llms` in one table (rows T01 to T12), the set `docfx` in its own table (rows D01 to D06). A table is written only for a set that was run. Each cell shows the criteria met over all graded runs of the cell (summed, so the total is the criteria of the task times the graded runs), the mean tokens and the mean tool calls over its runs.
 
 | Task | Kind | none (met/total, tokens, calls) | web (met/total, tokens, calls) | snotra (met/total, tokens, calls) |
 |------|------|---------------------------------|--------------------------------|-----------------------------------|
@@ -537,19 +537,28 @@ The set `llms` in one table (rows T01 to T12), the set `docfx` in its own table 
 | D01 | shutdown | ... | ... | ... |
 | ... (one row per task, D01 to D06) | | | | |
 
-## Discarded and excluded cells
+## Stability - set <llms | docfx>
 
-| Task | Arm | Reason | Action |
-|------|-----|--------|--------|
-| <id> | <arm> | arm violation: <tool call> | repeated once / excluded |
-| <id> | <arm> | tool-call count mismatch: harness <n>, list <n> | recorded, harness value used |
-| <id> | <arm> | tokens n/a | excluded from token mean |
+Written only for a task set that was run with more than one run per cell. Per task and arm, the number of graded runs in which every criterion of the task was met, out of the graded runs (`<k>/<r>`). This table is information only and does not enter the verdict.
+
+| Task | none | web | snotra |
+|------|------|-----|--------|
+| D06 | 3/3 | 1/3 | 3/3 |
+| ... (one row per task of the set) | | | |
+
+## Discarded and excluded runs
+
+| Task | Arm | Run | Reason | Action |
+|------|-----|-----|--------|--------|
+| <id> | <arm> | <run number> | arm violation: <tool call> | repeated once / excluded |
+| <id> | <arm> | <run number> | tool-call count mismatch: harness <n>, list <n> | recorded, harness value used |
+| <id> | <arm> | <run number> | tokens n/a | excluded from token mean |
 
 (write "none" when empty)
 
 ## Appendix: grader output
 
-Per task, the rubric and the grader's per-criterion grades with reasons, per answer, after mapping ids back to arms.
+Per task, the rubric and the grader's per-criterion grades with reasons, per answer, after mapping ids back to arms and runs.
 ```
 
 ## Rules
