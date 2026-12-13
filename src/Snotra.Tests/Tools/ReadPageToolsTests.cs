@@ -39,6 +39,34 @@ public sealed class ReadPageToolsTests
             await tools.ReadPage("rich", "/guide.md", "Nope", Ct));
     }
 
+    private static ReadPageTools CreatePersistenceTools() => new(new CachedLibrary()
+        .AddPage(CachedLibrary.Rich, "/p.md", "# Persistence\n\n## Recovery\n\nR.\n\n## Internal Stash\n\nS.\n\n## Failures\n\nF.", "Persistence")
+        .Build());
+
+    [Fact]
+    public async Task Several_headings_return_the_sections_in_page_order()
+    {
+        Assert.Equal(
+            "## Recovery\n\nR.\n\n## Failures\n\nF.",
+            await CreatePersistenceTools().ReadPage("rich", "/p.md", "Failures; Recovery", Ct));
+    }
+
+    [Fact]
+    public async Task A_missing_heading_among_several_is_named_after_the_found_sections()
+    {
+        Assert.Equal(
+            "## Recovery\n\nR.\n\nNot found: 'Snapshots'. Headings on this page: Persistence, Recovery, Internal Stash, Failures.",
+            await CreatePersistenceTools().ReadPage("rich", "/p.md", "Recovery; Snapshots", Ct));
+    }
+
+    [Fact]
+    public async Task No_heading_found_among_several_keeps_the_no_section_message()
+    {
+        Assert.Equal(
+            "No section 'Nope; Missing' on /p.md. Headings on this page: Persistence, Recovery, Internal Stash, Failures.",
+            await CreatePersistenceTools().ReadPage("rich", "/p.md", "Nope; Missing", Ct));
+    }
+
     [Fact]
     public async Task An_unknown_source_names_the_loaded_sources()
     {

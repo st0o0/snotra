@@ -114,7 +114,7 @@ public sealed class DocumentationLibrary
             .ToList();
     }
 
-    public string? Section(string pageText, string heading) => MarkdownSections.Extract(pageText, heading);
+    internal SectionSelection Sections(string pageText, string headings) => MarkdownSections.ExtractMany(pageText, headings);
 
     public IReadOnlyList<string> Headings(string pageText) =>
         MarkdownSections.Parse(pageText).Where(s => s.Level > 0).Select(s => s.Heading).ToList();
