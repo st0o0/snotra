@@ -19,7 +19,7 @@ The system SHALL provide an MCP tool `list_pages` that returns, per source, the 
 - **THEN** the result names the loaded sources and returns no pages
 
 ### Requirement: Documentation can be searched
-The system SHALL provide an MCP tool `search_docs` that scores heading-delimited sections against the query and returns the best matches with source, page, heading and a short excerpt.
+The system SHALL provide an MCP tool `search_docs` that ranks heading-delimited sections against the query and returns the best matches with source, page, heading and a short excerpt. The query MAY be keywords or a question. Ranking SHALL match whole words without regard to case, weight a query word by how rare it is among the searched sections, normalise for section length, count a match in the section heading more than a match in body text, count a whole word more than a part of an identifier, and count the title and description of the page for each of its sections, but less than the section's own words.
 
 #### Scenario: Match in a heading outranks a match in body text
 - **WHEN** one section has the query term in its heading and another only in its body
@@ -32,6 +32,50 @@ The system SHALL provide an MCP tool `search_docs` that scores heading-delimited
 #### Scenario: No match
 - **WHEN** no section contains any query term
 - **THEN** the result says so and suggests `list_pages`
+
+#### Scenario: A word does not match inside another word
+- **WHEN** the query is `to` and a section contains `stop` and `store` but not the word `to`
+- **THEN** that section is not a match
+
+#### Scenario: Function words do not decide the ranking
+- **WHEN** the query is `how do I write a startup gate`, one long section contains `how`, `do`, `I`, `write` and `a` many times but neither `startup` nor `gate`, and a short section contains `startup gate`
+- **THEN** the short section is ranked first
+
+#### Scenario: Query of function words only
+- **WHEN** every word of the query is a function word
+- **THEN** the words are searched as given instead of being ignored
+
+#### Scenario: A rare word weighs more than a common one
+- **WHEN** the query has two words, one that occurs in most sections and one that occurs in a single section
+- **THEN** the section with the rare word is ranked above sections that contain only the common word
+
+#### Scenario: A long section does not win by length
+- **WHEN** a short section and a section ten times as long contain the query word equally often
+- **THEN** the short section is ranked first
+
+#### Scenario: Singular and plural match
+- **WHEN** the query is `actors` and a section contains only `actor`
+- **THEN** that section is a match
+
+#### Scenario: Identifier parts match
+- **WHEN** the query is `validate options` and a section contains the identifier `IValidateOptions`
+- **THEN** that section is a match
+
+#### Scenario: Whole identifier matches
+- **WHEN** the query is `IValidateOptions` and one section contains `IValidateOptions` while another contains the separate words `validate` and `options`
+- **THEN** the section with the identifier is ranked first
+
+#### Scenario: Page title counts for its sections
+- **WHEN** the query is `backoff defaults` and a page titled `Backoff helpers` has a section `Defaults` whose text does not contain `backoff`
+- **THEN** that section is ranked above a `Defaults` section of a page whose title and text do not contain `backoff`
+
+#### Scenario: A match in the section outranks a match in the page title only
+- **WHEN** the query is `backoff`, one section contains `backoff` in its body, and another section does not contain it but belongs to a page titled `Backoff`
+- **THEN** the section that contains the word is ranked first
+
+#### Scenario: Equal scores keep document order
+- **WHEN** two sections have the same score
+- **THEN** they are returned in the order of their sources, pages and position on the page
 
 ### Requirement: A page can be read
 The system SHALL provide an MCP tool `read_page` that returns the text of one page, or of one section of it when a heading is given, truncated at the output limit with a notice.

@@ -15,7 +15,7 @@ The test project SHALL contain a frozen copy of the `anvil` and `terp` documenta
 - **THEN** it provides two searchable sources named `anvil` and `terp`, each with every page listed in its page index
 
 ### Requirement: Golden query set
-The test project SHALL define a golden set of at least 30 queries. Each query SHALL have a category from a closed set (keyword, natural language, paraphrase, cross-source) and one or more acceptable targets, where a target is a source, a page path and an optional heading.
+The test project SHALL define a golden set of at least 30 queries. Each query SHALL have a category from a closed set (keyword, natural language, paraphrase, cross-source) and one or more acceptable targets, where a target is a source, a page path and an optional heading. The set is extend-only: a query is never removed, reworded or retargeted because of its rank. Queries added as hold-out SHALL be marked as such and reported separately.
 
 #### Scenario: Every category is represented
 - **WHEN** the golden set is inspected
@@ -28,6 +28,10 @@ The test project SHALL define a golden set of at least 30 queries. Each query SH
 #### Scenario: Known miss is included
 - **WHEN** the golden set is inspected
 - **THEN** it contains the query `how to register an actor with backoff supervision` with the terp pages `/akka/backoff.md` and `/akka/actor-registration.md` as acceptable targets
+
+#### Scenario: Hold-out queries
+- **WHEN** the golden set is inspected
+- **THEN** it contains at least 10 queries marked as hold-out, with at least 2 in each category
 
 ### Requirement: Evaluation uses the tool's search path
 The evaluation SHALL turn each query into terms and rank sections with the same code the `search_docs` tool uses, so that a change to ranking changes the evaluation result.
@@ -60,7 +64,7 @@ The evaluation SHALL compute hit@1, hit@5 and mean reciprocal rank over the gold
 - **THEN** the mean reciprocal rank is 0.4375
 
 ### Requirement: Baseline snapshot
-A snapshot test SHALL record the overall metrics, the metrics per category and the rank of every golden query, and SHALL fail when any of them differs from the approved baseline.
+A snapshot test SHALL record the overall metrics, the metrics per category, the metrics of the hold-out queries and the rank of every golden query, and SHALL fail when any of them differs from the approved baseline.
 
 #### Scenario: Ranking is unchanged
 - **WHEN** the tests run without a change to search or the fixture
@@ -71,6 +75,17 @@ A snapshot test SHALL record the overall metrics, the metrics per category and t
 - **THEN** the snapshot test fails and the diff shows the affected queries and metrics
 
 #### Scenario: Baseline records the known miss
-- **WHEN** the baseline of this change is approved
-- **THEN** the query `how to register an actor with backoff supervision` is recorded without a rank within the top 5
+- **WHEN** the query `how to register an actor with backoff supervision` is evaluated
+- **THEN** it is no longer a miss: its rank is 5 or better
+
+### Requirement: Quality floors
+A test SHALL fail when the retrieval metrics over the golden queries that are not hold-out fall below these floors: keyword hit@1 0.600 and hit@5 1.000, natural language hit@5 0.700, cross-source hit@5 0.625, paraphrase hit@5 0.300, overall hit@5 0.700.
+
+#### Scenario: Floors hold
+- **WHEN** the evaluation runs on the approved ranking
+- **THEN** every floor is met
+
+#### Scenario: A floor is broken
+- **WHEN** a change to search lowers natural language hit@5 below 0.700
+- **THEN** the floor test fails and names the category, the metric, the floor and the measured value
 

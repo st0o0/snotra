@@ -30,9 +30,9 @@ A snapshot test SHALL record the overall metrics, the metrics per category, the 
 - **WHEN** a change to search moves the rank of any golden query
 - **THEN** the snapshot test fails and the diff shows the affected queries and metrics
 
-#### Scenario: Known miss is found
+#### Scenario: Baseline records the known miss
 - **WHEN** the query `how to register an actor with backoff supervision` is evaluated
-- **THEN** its rank is 5 or better
+- **THEN** it is no longer a miss: its rank is 5 or better
 
 ## ADDED Requirements
 
