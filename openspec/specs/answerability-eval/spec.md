@@ -15,7 +15,7 @@ The test project SHALL define 12 answer tasks, one for each task T01 to T12 of t
 - **THEN** every fact literal occurs on its named fixture page, compared with whitespace normalised and case sensitive
 
 ### Requirement: Scripted agent uses the tools
-The evaluation SHALL run each task through a scripted agent that calls `search_docs` once over all sources with the task prompt as query and the default limit of 5 sections, and then reads, with `read_page` and the arguments of the `Read:` lines of the search output, the hit sections of the first 2 pages. The pages read and the limit SHALL be named constants in one place. The agent SHALL use the tool classes, so that a change to the tools changes the result.
+The evaluation SHALL run each task through a scripted agent that calls `search_docs` once over all sources with the task prompt as query and the default limit of 6 sections, and then reads, with `read_page` and the arguments of the `Read:` lines of the search output, the hit sections of the first 2 pages. The pages read and the limit SHALL be named constants in one place. The agent SHALL use the tool classes, so that a change to the tools changes the result.
 
 #### Scenario: At most three calls
 - **WHEN** a task is run and the search finds hits on 2 or more pages

@@ -1,10 +1,10 @@
 ﻿Found 3 section(s) on 2 page(s) for 'backoff':
 
-[rich] /akka/supervision.md
-- Backoff for persistent actors: Use a backoff supervisor.
-Read: read_page(source: "rich", path: "/akka/supervision.md", heading: "Backoff for persistent actors")
-
 [rich] /akka/backoff.md
 - BackoffOnFailure: Restart with backoff after a failure.
 - Defaults: The backoff defaults are sane.
 Read: read_page(source: "rich", path: "/akka/backoff.md", heading: "BackoffOnFailure; Defaults")
+
+[rich] /akka/supervision.md
+- Backoff for persistent actors: Use a backoff supervisor.
+Read: read_page(source: "rich", path: "/akka/supervision.md", heading: "Backoff for persistent actors")

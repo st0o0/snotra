@@ -17,8 +17,8 @@ public sealed class AnswerabilityBaselineTests
         var results = await Run();
 
         Assert.True(
-            Totals.FoundShare(results) >= 0.680,
-            string.Create(CultureInfo.InvariantCulture, $"Facts found share is {Totals.FoundShare(results):F3}, below the floor 0.680"));
+            Totals.FoundShare(results) >= 0.825,
+            string.Create(CultureInfo.InvariantCulture, $"Facts found share is {Totals.FoundShare(results):F3}, below the floor 0.825"));
     }
 
     [Fact]
@@ -27,8 +27,8 @@ public sealed class AnswerabilityBaselineTests
         var results = await Run();
 
         Assert.True(
-            Totals.Answerable(results) >= 6,
-            string.Create(CultureInfo.InvariantCulture, $"Answerable tasks are {Totals.Answerable(results)}, below the floor 6"));
+            Totals.Answerable(results) >= 8,
+            string.Create(CultureInfo.InvariantCulture, $"Answerable tasks are {Totals.Answerable(results)}, below the floor 8"));
     }
 
     [Fact]

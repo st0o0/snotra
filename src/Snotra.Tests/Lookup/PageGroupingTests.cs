@@ -9,18 +9,26 @@ public sealed class PageGroupingTests
         new(source, path, heading, "x", score);
 
     [Fact]
-    public void Pages_follow_their_best_hit_and_sections_keep_rank_order()
+    public void Pages_follow_the_summed_score_of_their_hits_and_sections_keep_rank_order()
     {
-        var best = Hit("s", "/b.md", "B1", 9);
-        var second = Hit("s", "/a.md", "A1", 8);
+        var best = Hit("s", "/a.md", "A1", 9);
+        var second = Hit("s", "/b.md", "B1", 8);
         var third = Hit("s", "/b.md", "B2", 7);
 
         var pages = PageGrouping.Group([best, second, third]);
 
         Assert.Equal(
-            [new PageHits("s", "/b.md", [best, third]), new PageHits("s", "/a.md", [second])],
+            [new PageHits("s", "/b.md", [second, third]), new PageHits("s", "/a.md", [best])],
             pages,
             PageHitsComparer.Instance);
+    }
+
+    [Fact]
+    public void Pages_with_equal_sums_keep_the_order_of_their_best_hit()
+    {
+        var pages = PageGrouping.Group([Hit("s", "/x.md", "X", 4), Hit("s", "/a.md", "A", 4), Hit("s", "/m.md", "M", 4)]);
+
+        Assert.Equal(["/x.md", "/a.md", "/m.md"], pages.Select(p => p.Path));
     }
 
     [Fact]

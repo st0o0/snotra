@@ -20,11 +20,11 @@ public sealed class SearchDocsTools
         _library = library;
     }
 
-    [McpServerTool(Name = "search_docs"), Description("Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by their best hit, ranked by relevance (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`).")]
+    [McpServerTool(Name = "search_docs"), Description("Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by the combined relevance of their hit sections (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`).")]
     public string SearchDocs(
         [Description("A question or keywords, for example 'how do I restart an actor after a failure' or 'sealed records'.")] string query,
         [Description("Name of one source to search. Omit to search all loaded sources.")] string? source = null,
-        [Description("Maximum number of sections to return (default 5, at most 25).")] int limit = 5)
+        [Description("Maximum number of sections to return (default 6, at most 25).")] int limit = 6)
     {
         var selection = SourceSelector.Select(_library, source);
         if (selection.Error is not null)

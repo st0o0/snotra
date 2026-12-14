@@ -41,7 +41,7 @@ public sealed class SearchDocsToolsTests
     }
 
     [Fact]
-    public void The_default_limit_is_five()
+    public void The_default_limit_is_six()
     {
         var library = new CachedLibrary();
         for (var i = 0; i < 10; i++)
@@ -51,7 +51,7 @@ public sealed class SearchDocsToolsTests
 
         var result = new SearchDocsTools(library.Build()).SearchDocs("needle");
 
-        Assert.StartsWith("Found 5 section(s) on 5 page(s)", result);
+        Assert.StartsWith("Found 6 section(s) on 6 page(s)", result);
     }
 
     private static SearchDocsTools CreateGroupedTools() => new(new CachedLibrary()

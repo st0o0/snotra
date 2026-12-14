@@ -1,18 +1,18 @@
-﻿Answerable tasks: 6/12
-Facts found: 52/76 (0.684)
-Retrieved chars: 61091
+﻿Answerable tasks: 8/12
+Facts found: 63/76 (0.829)
+Retrieved chars: 72772
 Baseline chars: 128011
-Ratio: 0.48
+Ratio: 0.57
 
-T01 | facts 0/5 | missing: "`BackoffOnFailure` restarts the child when it fails" (terp /akka/backoff.md); "`childName` | required" (terp /akka/backoff.md); "`minBackoff` | 3 seconds" (terp /akka/backoff.md); "`maxBackoff` | 30 seconds" (terp /akka/backoff.md); "`randomFactor` | `0.2`" (terp /akka/backoff.md) | calls 3 | retrieved 3322 | baseline 8525 | ratio 0.39
-T02 | facts 4/4 | missing: - | calls 3 | retrieved 5088 | baseline 16740 | ratio 0.30
-T03 | facts 3/9 | missing: "AddStartupGate<TGate>()" (terp /terp/gates.md); "AddStartupGate(name, check)" (terp /terp/gates.md); "Initial retry delay | 1 second" (terp /terp/gates.md); "doubles per attempt" (terp /terp/gates.md); "Maximum retry delay | 30 seconds" (terp /terp/gates.md); "Time limit for one check | 10 seconds" (terp /terp/gates.md) | calls 2 | retrieved 3502 | baseline 11198 | ratio 0.31
-T04 | facts 7/8 | missing: "ValidateOnStart()" (anvil /config/options-pattern.md) | calls 3 | retrieved 5724 | baseline 17132 | ratio 0.33
-T05 | facts 0/6 | missing: "WithEntityRegion<TKey>()" (terp /akka/entity-region.md); "PassivationTimeout = TimeSpan.FromMinutes(5)" (terp /akka/entity-region.md); "`MaxEntities` | 0 (unlimited)" (terp /akka/entity-region.md); "PlaceOrder(string EntityId, List<Item> Items) : IWithEntityId" (terp /akka/entity-region.md); "Context.Parent.Tell(Passivate.Instance)" (terp /akka/entity-region.md); "Context.Parent.Tell(new Passivate(PoisonPill.Instance))" (anvil /akka/cluster.md) | calls 3 | retrieved 3309 | baseline 17967 | ratio 0.18
-T06 | facts 5/5 | missing: - | calls 3 | retrieved 4141 | baseline 9330 | ratio 0.44
-T07 | facts 6/6 | missing: - | calls 3 | retrieved 6165 | baseline 8920 | ratio 0.69
-T08 | facts 6/6 | missing: - | calls 3 | retrieved 3955 | baseline 8957 | ratio 0.44
-T09 | facts 6/6 | missing: - | calls 3 | retrieved 4319 | baseline 5909 | ratio 0.73
-T10 | facts 9/9 | missing: - | calls 3 | retrieved 6625 | baseline 5424 | ratio 1.22
-T11 | facts 1/6 | missing: "`ILoggingAdapter` via `Context.GetLogger()`" (anvil /observability/logging.md); "Never inject or use `ILogger` inside an actor" (anvil /observability/logging.md); "Pass the exception as the first argument" (anvil /observability/logging.md); "_log.Error(ex, "Download {DownloadId} failed", id)" (anvil /observability/logging.md); "built-in `.Log(...)` operator" (anvil /observability/logging.md) | calls 3 | retrieved 3616 | baseline 5657 | ratio 0.64
-T12 | facts 5/6 | missing: "recreated by its region on the next message" (anvil /akka/supervision.md) | calls 3 | retrieved 11325 | baseline 12252 | ratio 0.92
+T01 | facts 5/5 | missing: - | calls 3 | retrieved 6359 | baseline 8525 | ratio 0.75
+T02 | facts 4/4 | missing: - | calls 3 | retrieved 5848 | baseline 16740 | ratio 0.35
+T03 | facts 9/9 | missing: - | calls 2 | retrieved 6639 | baseline 11198 | ratio 0.59
+T04 | facts 7/8 | missing: "ValidateOnStart()" (anvil /config/options-pattern.md) | calls 3 | retrieved 6044 | baseline 17132 | ratio 0.35
+T05 | facts 0/6 | missing: "WithEntityRegion<TKey>()" (terp /akka/entity-region.md); "PassivationTimeout = TimeSpan.FromMinutes(5)" (terp /akka/entity-region.md); "`MaxEntities` | 0 (unlimited)" (terp /akka/entity-region.md); "PlaceOrder(string EntityId, List<Item> Items) : IWithEntityId" (terp /akka/entity-region.md); "Context.Parent.Tell(Passivate.Instance)" (terp /akka/entity-region.md); "Context.Parent.Tell(new Passivate(PoisonPill.Instance))" (anvil /akka/cluster.md) | calls 3 | retrieved 3649 | baseline 17967 | ratio 0.20
+T06 | facts 5/5 | missing: - | calls 3 | retrieved 4645 | baseline 9330 | ratio 0.50
+T07 | facts 6/6 | missing: - | calls 3 | retrieved 6506 | baseline 8920 | ratio 0.73
+T08 | facts 6/6 | missing: - | calls 3 | retrieved 5047 | baseline 8957 | ratio 0.56
+T09 | facts 6/6 | missing: - | calls 3 | retrieved 4684 | baseline 5909 | ratio 0.79
+T10 | facts 9/9 | missing: - | calls 3 | retrieved 7921 | baseline 5424 | ratio 1.46
+T11 | facts 1/6 | missing: "`ILoggingAdapter` via `Context.GetLogger()`" (anvil /observability/logging.md); "Never inject or use `ILogger` inside an actor" (anvil /observability/logging.md); "Pass the exception as the first argument" (anvil /observability/logging.md); "_log.Error(ex, "Download {DownloadId} failed", id)" (anvil /observability/logging.md); "built-in `.Log(...)` operator" (anvil /observability/logging.md) | calls 3 | retrieved 3975 | baseline 5657 | ratio 0.70
+T12 | facts 5/6 | missing: "recreated by its region on the next message" (anvil /akka/supervision.md) | calls 3 | retrieved 11455 | baseline 12252 | ratio 0.93

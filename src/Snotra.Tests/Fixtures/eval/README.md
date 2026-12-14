@@ -25,7 +25,7 @@ the facts the task needs, in few calls, and with less text than fetching whole p
 
 - 12 tasks (`Eval/AnswerTasks.cs`), one per task T01 to T12 of the `llms` set in `benchmark/BENCHMARK-PLAN.md`. Each has the
   prompt and facts: literals a correct answer needs, copied from the fixture page that states them.
-- A scripted agent makes one `search_docs` call with the prompt (limit 5), then reads the hit sections of the first 2 pages with
+- A scripted agent makes one `search_docs` call with the prompt (limit 6), then reads the hit sections of the first 2 pages with
   `read_page`, using the arguments of the `Read:` lines of the search output. It runs the real tool classes.
 - Per task: facts found in the retrieved text, whether all were found (answerable), characters retrieved and the characters
   of the whole-page baseline (the `llms.txt` of the task's sources plus every page its facts come from, a lower bound for an

@@ -7,9 +7,9 @@ namespace Snotra.Tests.Eval;
 public sealed class ScriptedAgentTests
 {
     [Fact]
-    public void The_agent_limits_are_five_sections_and_two_pages()
+    public void The_agent_limits_are_six_sections_and_two_pages()
     {
-        Assert.Equal(5, ScriptedAgent.SearchLimit);
+        Assert.Equal(6, ScriptedAgent.SearchLimit);
         Assert.Equal(2, ScriptedAgent.PagesRead);
     }
 

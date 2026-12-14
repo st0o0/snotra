@@ -13,7 +13,7 @@ namespace Snotra.Tests.Eval;
 internal sealed partial class ScriptedAgent
 {
     /// <summary>The sections a search asks for: the default of the search_docs tool.</summary>
-    public const int SearchLimit = 5;
+    public const int SearchLimit = 6;
 
     /// <summary>How many of the pages named by the search output are read.</summary>
     public const int PagesRead = 2;
