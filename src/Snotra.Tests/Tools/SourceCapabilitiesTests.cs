@@ -22,7 +22,7 @@ public sealed class SourceCapabilitiesTests
 
         var result = tools.SearchDocs("buffers");
 
-        Assert.Contains("[docs] /guide.md - Buffers", result, StringComparison.Ordinal);
+        Assert.Contains("[docs] /guide.md\n- Buffers: ", result.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.Contains("Not searched: live (kind negotiated has no searchable index; read its pages with read_page).", result, StringComparison.Ordinal);
     }
 

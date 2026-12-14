@@ -53,6 +53,11 @@ public sealed class ListPagesTools
             }
 
             text.AppendLine($"# {docSource.Definition.Name} ({pages.Count} pages)");
+            if (docSource.Definition.Description is { } description)
+            {
+                text.AppendLine(description);
+            }
+
             string? section = null;
             foreach (var page in pages)
             {

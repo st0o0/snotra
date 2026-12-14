@@ -1,4 +1,5 @@
-﻿Found 1 section(s) for 'terp hosting':
+﻿Found 1 section(s) on 1 page(s) for 'terp hosting':
 
-[rich] /terp/usage.md - Terp Usage
-Use Terp before hand-rolling hosting.
+[rich] /terp/usage.md
+- Terp Usage: Use Terp before hand-rolling hosting.
+Read: read_page(source: "rich", path: "/terp/usage.md", heading: "Terp Usage")

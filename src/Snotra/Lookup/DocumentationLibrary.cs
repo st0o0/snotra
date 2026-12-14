@@ -110,7 +110,8 @@ public sealed class DocumentationLibrary
                 candidate.Section.Page.Path,
                 candidate.Section.Section.Level == 0 ? candidate.Section.Page.Title : candidate.Section.Section.Heading,
                 SectionSearch.Excerpt(candidate.Section.Section, terms, statistics),
-                candidate.Score))
+                candidate.Score,
+                candidate.Section.Section.Level == 0))
             .ToList();
     }
 

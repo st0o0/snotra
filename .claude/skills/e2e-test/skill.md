@@ -78,12 +78,12 @@ Checks (read the test plan for full criteria):
 - S1.1: `list_pages()` — PASS if contains at least 1 source header (`#`) AND at least 1 page entry with path in parentheses
 - S1.2: `list_pages(source: "<first-source>")` — PASS if contains exactly 1 source header AND at least 1 page entry
 - S1.3: `list_pages(source: "ZzzNonexistentSource999")` — PASS if contains "Unknown source" (case-insensitive)
-- S1.4: `search_docs(query: "<keyword>")` — PASS if starts with "Found" AND contains at least 1 `[source]` entry with path and heading
+- S1.4: `search_docs(query: "<keyword>")` — PASS if starts with "Found" AND contains at least 1 `[source] path` page block with at least 1 `- heading: excerpt` bullet and a `Read: read_page(...)` line
 - S1.5: `search_docs(query: "<keyword>", source: "<first-source>")` — PASS if all `[source]` entries match "<first-source>"
 - S1.6: `search_docs(query: "ZzzCompletelyNonexistentTopic999")` — PASS if contains "No section matches"
 - S1.7: `search_docs(query: " -- ")` — PASS if contains "no searchable words" (case-insensitive)
 - S1.8: `search_docs(query: "test", source: "ZzzNonexistentSource999")` — PASS if contains "Unknown source" (case-insensitive)
-- S1.9: `search_docs(query: "<keyword>", limit: 2)` — PASS if at most 2 `[source]` entries in result
+- S1.9: `search_docs(query: "<keyword>", limit: 2)` — PASS if at most 2 `- heading:` bullets in result
 
 Return ONLY the markdown table. No other text.
 

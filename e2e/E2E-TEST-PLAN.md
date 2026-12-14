@@ -45,7 +45,7 @@ Invoked via `/e2e-test`. Opus orchestrates, 2 Haiku subagents test in parallel.
 ### S1.4 search_docs — keyword search
 
 - **Action**: `search_docs(query: "<keyword>")`
-- **PASS**: Starts with "Found" AND contains at least 1 `[<source>]` entry with path and heading
+- **PASS**: Starts with "Found" AND contains at least 1 `[<source>] <path>` page block with at least 1 `- <heading>: <excerpt>` bullet and a `Read: read_page(...)` line
 
 ### S1.5 search_docs — source filter
 
@@ -70,7 +70,7 @@ Invoked via `/e2e-test`. Opus orchestrates, 2 Haiku subagents test in parallel.
 ### S1.9 search_docs — limit parameter
 
 - **Action**: `search_docs(query: "<keyword>", limit: 2)`
-- **PASS**: Contains "Found 2 section(s)" or "Found 1 section(s)" (at most 2 `[<source>]` entries)
+- **PASS**: Contains "Found 2 section(s)" or "Found 1 section(s)" (at most 2 `- <heading>:` bullets)
 
 ---
 

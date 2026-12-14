@@ -1,3 +1,4 @@
+using Snotra.Models;
 using Snotra.Tests.Support;
 using Snotra.Tools;
 using static VerifyXunit.Verifier;
@@ -51,5 +52,16 @@ public sealed class ListPagesToolsTests
         var tools = new ListPagesTools(new CachedLibrary().Build());
 
         Assert.StartsWith("No sources are loaded.", tools.ListPages());
+    }
+
+    [Fact]
+    public void The_description_follows_the_header_on_its_own_line()
+    {
+        var source = new SourceDefinition("plain", new Uri("https://plain.example"), Description: "Plain guides");
+        var tools = new ListPagesTools(new CachedLibrary().WithFixture("plain", source).Build());
+
+        Assert.Equal(
+            "# plain (2 pages)\nPlain guides\n- Getting Started (/guide/getting-started.md): First steps\n- Configuration (/guide/configuration.md): Settings",
+            tools.ListPages().ReplaceLineEndings("\n"));
     }
 }

@@ -241,4 +241,30 @@ public sealed class SourceRegistryTests
         Assert.Empty(CreateRegistry().Load("C:/repo"));
         Assert.Single(_logger.Messages);
     }
+
+    [Fact]
+    public void Load_trims_the_description()
+    {
+        GivenRepository("""{ "sources": [ { "name": "anvil", "url": "https://anvil.example", "description": "  Binding .NET conventions  " } ] }""");
+
+        Assert.Equal("Binding .NET conventions", Assert.Single(CreateRegistry().Load("C:/repo")).Description);
+    }
+
+    [Fact]
+    public void Load_treats_a_blank_description_as_none()
+    {
+        GivenRepository("""{ "sources": [ { "name": "anvil", "url": "https://anvil.example", "description": "   " } ] }""");
+
+        Assert.Null(Assert.Single(CreateRegistry().Load("C:/repo")).Description);
+    }
+
+    [Fact]
+    public void Load_gives_an_argument_source_no_description()
+    {
+        GivenRepository(TwoSources);
+
+        var sources = CreateRegistry().Load("C:/repo", ["https://extra.example"]);
+
+        Assert.Null(sources[^1].Description);
+    }
 }

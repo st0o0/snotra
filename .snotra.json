@@ -1,7 +1,21 @@
 {
   "sources": [
-    { "name": "anvil", "url": "https://anvil.st0o0.net" },
-    { "name": "terp", "url": "https://terp.noneedconcept.org" },
-    { "name": "akka", "url": "https://getakka.net", "kind": "docfx", "markdown": "https://raw.githubusercontent.com/akkadotnet/akka.net/dev/docs" }
+    {
+      "name": "anvil",
+      "url": "https://anvil.st0o0.net",
+      "description": "Binding .NET conventions: C# coding standards, Akka.NET actor design, testing, configuration, observability and CI."
+    },
+    {
+      "name": "terp",
+      "url": "https://terp.noneedconcept.org",
+      "description": "The Terp foundation library: hosting setups, startup gates, options validation, resilience, Terp.Akka helpers and the API reference."
+    },
+    {
+      "name": "akka",
+      "url": "https://getakka.net",
+      "kind": "docfx",
+      "markdown": "https://raw.githubusercontent.com/akkadotnet/akka.net/dev/docs",
+      "description": "The Akka.NET framework documentation: actors, persistence, streams, remoting, clustering and configuration."
+    }
   ]
 }

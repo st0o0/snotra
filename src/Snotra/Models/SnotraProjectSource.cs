@@ -6,4 +6,5 @@ public sealed record SnotraProjectSource(
     string? Kind = null,
     string? Markdown = null,
     string? Index = null,
-    IReadOnlyList<string>? Pages = null);
+    IReadOnlyList<string>? Pages = null,
+    string? Description = null);

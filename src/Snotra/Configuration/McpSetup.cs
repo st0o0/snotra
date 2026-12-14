@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Server;
 using Snotra.Lookup;
 using Snotra.Models;
 using Snotra.Sources;
@@ -22,14 +23,11 @@ public sealed class McpSetup : ISetup<IServiceCollection>
         services.AddSingleton<DocumentationLibrary>();
         services.AddHostedService<SourceRefreshService>();
 
+        services.AddOptions<McpServerOptions>()
+            .Configure<ActiveSources>((options, sources) => options.ServerInstructions = ServerInstructions.For(sources.Items));
+
         services
-            .AddMcpServer(options =>
-            {
-                options.ServerInstructions =
-                    "snotra serves the project's documentation sites (conventions and library docs) from a local cache. " +
-                    "Use search_docs first when you need to know how something is done, then read_page with the returned source, path and heading for the full text. " +
-                    "Use list_pages to see what a source covers or to find a page path.";
-            })
+            .AddMcpServer()
             .WithStdioServerTransport()
             .WithTools<ListPagesTools>()
             .WithTools<SearchDocsTools>()

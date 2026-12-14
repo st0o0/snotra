@@ -120,7 +120,7 @@ public sealed partial class SourceRegistry
             return;
         }
 
-        sources.Add(new SourceDefinition(name, url, kind, markdown, index, CleanPages(entry.Pages)));
+        sources.Add(new SourceDefinition(name, url, kind, markdown, index, CleanPages(entry.Pages), CleanDescription(entry.Description)));
     }
 
     private bool TryReadOptions(SnotraProjectSource entry, string name, out SourceKind? kind, out Uri? markdown, out Uri? index)
@@ -166,6 +166,9 @@ public sealed partial class SourceRegistry
         var cleaned = (pages ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()).ToArray();
         return cleaned.Length == 0 ? null : cleaned;
     }
+
+    private static string? CleanDescription(string? description) =>
+        string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 
     private void AddArgument(string argument, List<SourceDefinition> sources)
     {

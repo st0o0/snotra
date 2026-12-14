@@ -6,4 +6,5 @@ public sealed record SourceDefinition(
     SourceKind? Kind = null,
     Uri? Markdown = null,
     Uri? Index = null,
-    IReadOnlyList<string>? Pages = null);
+    IReadOnlyList<string>? Pages = null,
+    string? Description = null);

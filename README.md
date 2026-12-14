@@ -30,6 +30,7 @@ Put `.snotra.json` in the repository root:
 | Field | Meaning |
 |-------|---------|
 | `name`, `url` | Required. Name of the source and its base URL. |
+| `description` | Optional one line that says what the source covers. `list_pages` prints it under the source header and the server instructions list it, so an agent knows which source to search and with which vocabulary. |
 | `kind` | `llms`, `docfx`, `negotiated` or `html`. Without it snotra probes (below). |
 | `markdown` | `docfx` only: base URL of the markdown sources, usually a raw repository. Without it the pages are fetched as HTML and converted. |
 | `index` | `negotiated` only: URL of a `toc.json` that lists pages. |
@@ -78,7 +79,7 @@ URLs passed as arguments are added to the project's sources for that run. The se
 | Tool | Returns |
 |------|---------|
 | `list_pages(source?)` | Pages per source with title, path and description |
-| `search_docs(query, source?, limit?)` | Best matching sections for a question or keywords, with source, page, heading and an excerpt |
+| `search_docs(query, source?, limit?)` | Best matching sections for a question or keywords, grouped by page: per page the hit headings with excerpts and a ready `read_page` call that reads all of them |
 | `read_page(source, path, heading?)` | A whole page, or the sections named in `heading` (several separated by `;`, matched by plain text without markdown marks) |
 
 ## Build
