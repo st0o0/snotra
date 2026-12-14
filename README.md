@@ -82,11 +82,19 @@ URLs passed as arguments are added to the project's sources for that run. The se
 | `search_docs(query, source?, limit?)` | Best matching sections for a question or keywords, grouped by page: per page the hit headings with excerpts and a ready `read_page` call that reads all of them |
 | `read_page(source, path, heading?)` | A whole page, or the sections named in `heading` (several separated by `;`, matched by plain text without markdown marks) |
 
+All three tools are annotated read-only and idempotent (`read_page` can fetch a page from the site, so it is open-world). Output uses `\n` line endings on every OS. A call without a required argument answers an error that names the missing arguments, for example `search_docs needs the argument 'query'.`
+
 ## Build
 
 ```powershell
 dotnet build src/snotra.slnx
 dotnet run --project src/Snotra.Tests/Snotra.Tests.csproj
+```
+
+Smoke test of a native publish (`dotnet publish src/Snotra/Snotra.csproj -c Release -r win-x64`), over the MCP stdio protocol; the release workflow runs it for every native package:
+
+```powershell
+pwsh scripts/smoke-mcp.ps1 -Executable src/Snotra/bin/Release/net10.0/win-x64/publish/Snotra.exe
 ```
 
 ## License

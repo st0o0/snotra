@@ -16,20 +16,20 @@ public sealed class ListPagesTools
         _library = library;
     }
 
-    [McpServerTool(Name = "list_pages"), Description("List the documentation pages of the loaded sources: title, path and a one-line description, grouped by source and section. Use it to see what documentation exists or to find the exact path for read_page. Cheap: returns no page text. Prefer search_docs when you already know what you are looking for.")]
+    [McpServerTool(Name = "list_pages", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false), Description("List the documentation pages of the loaded sources: title, path and a one-line description, grouped by source and section. Use it to see what documentation exists or to find the exact path for read_page. Cheap: returns no page text. Prefer search_docs when you already know what you are looking for.")]
     public string ListPages(
         [Description("Name of one source to list. Omit to list all loaded sources.")] string? source = null)
     {
         var selection = SourceSelector.Select(_library, source);
         if (selection.Error is not null)
         {
-            return selection.Error;
+            return OutputLimit.Truncate(selection.Error);
         }
 
         var selected = selection.Sources;
         if (selected.Count == 0)
         {
-            return "No sources are loaded. Add a .snotra.json to the project or pass site URLs to the server.";
+            return OutputLimit.Truncate("No sources are loaded. Add a .snotra.json to the project or pass site URLs to the server.");
         }
 
         var text = new StringBuilder();

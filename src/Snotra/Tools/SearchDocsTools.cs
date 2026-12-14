@@ -20,7 +20,7 @@ public sealed class SearchDocsTools
         _library = library;
     }
 
-    [McpServerTool(Name = "search_docs"), Description("Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by the combined relevance of their hit sections (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`).")]
+    [McpServerTool(Name = "search_docs", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false), Description("Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by the combined relevance of their hit sections (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`).")]
     public string SearchDocs(
         [Description("A question or keywords, for example 'how do I restart an actor after a failure' or 'sealed records'.")] string query,
         [Description("Name of one source to search. Omit to search all loaded sources.")] string? source = null,
@@ -29,7 +29,7 @@ public sealed class SearchDocsTools
         var selection = SourceSelector.Select(_library, source);
         if (selection.Error is not null)
         {
-            return selection.Error;
+            return OutputLimit.Truncate(selection.Error);
         }
 
         var selected = selection.Sources;
@@ -37,7 +37,7 @@ public sealed class SearchDocsTools
         var terms = SectionSearch.Terms(query);
         if (terms.Count == 0)
         {
-            return "The query has no searchable words. Give one or more keywords.";
+            return OutputLimit.Truncate("The query has no searchable words. Give one or more keywords.");
         }
 
         var notSearched = selected.Where(s => !s.IsSearchable).ToList();
@@ -49,7 +49,7 @@ public sealed class SearchDocsTools
         var hits = _library.Search(selected, terms, Math.Clamp(limit, 1, MaxLimit));
         if (hits.Count == 0)
         {
-            return $"No section matches '{query}'. Use list_pages to browse the available pages." + skipped;
+            return OutputLimit.Truncate($"No section matches '{query}'. Use list_pages to browse the available pages." + skipped);
         }
 
         var pages = PageGrouping.Group(hits);

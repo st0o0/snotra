@@ -48,6 +48,11 @@ jobs:
           ${{ matrix.rid == 'any' && '-p:PublishAot=false' || '' }}
           -o ./packages
 
+      - name: Smoke test the native binary
+        if: matrix.rid == 'win-x64' || matrix.rid == 'linux-x64' || matrix.rid == 'osx-arm64'
+        shell: pwsh
+        run: ./scripts/smoke-mcp.ps1 -Executable "src/Snotra/bin/Release/net10.0/${{ matrix.rid }}/publish/Snotra${{ matrix.rid == 'win-x64' && '.exe' || '' }}"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pack-${{ matrix.rid }}

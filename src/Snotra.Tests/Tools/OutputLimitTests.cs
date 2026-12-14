@@ -11,6 +11,12 @@ public sealed class OutputLimitTests
     }
 
     [Fact]
+    public void Line_endings_become_line_feeds()
+    {
+        Assert.Equal("a\nb\nc\nd", OutputLimit.Truncate("a\r\nb\rc\nd"));
+    }
+
+    [Fact]
     public void Long_output_is_cut_at_a_line_break_and_ends_with_the_notice()
     {
         var input = string.Join('\n', Enumerable.Range(0, 10_000).Select(i => $"Line {i}: content"));
