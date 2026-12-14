@@ -1,0 +1,71 @@
+# answerability-eval Specification
+
+## Purpose
+TBD - created by archiving change add-answerability-eval. Update Purpose after archive.
+## Requirements
+### Requirement: Answer tasks with literal facts
+The test project SHALL define 12 answer tasks, one for each task T01 to T12 of the `llms` task set of the benchmark plan. A task SHALL have an id, the prompt verbatim from the plan and one or more facts. A fact SHALL be a literal string with the source and page path of the fixture page it is taken from.
+
+#### Scenario: One task per benchmark task
+- **WHEN** the answer tasks are inspected
+- **THEN** their ids are T01 to T12 in order and each has at least one fact
+
+#### Scenario: Every fact is on its page
+- **WHEN** the answer tasks are validated against the fixture
+- **THEN** every fact literal occurs on its named fixture page, compared with whitespace normalised and case sensitive
+
+### Requirement: Scripted agent uses the tools
+The evaluation SHALL run each task through a scripted agent that calls `search_docs` once over all sources with the task prompt as query and the default limit of 5 sections, and then reads, with `read_page` and the arguments of the `Read:` lines of the search output, the hit sections of the first 2 pages. The pages read and the limit SHALL be named constants in one place. The agent SHALL use the tool classes, so that a change to the tools changes the result.
+
+#### Scenario: At most three calls
+- **WHEN** a task is run and the search finds hits on 2 or more pages
+- **THEN** the agent made exactly 3 calls: one search and two reads
+
+#### Scenario: Fewer pages than the limit
+- **WHEN** the search finds hits on a single page
+- **THEN** the agent made 2 calls: one search and one read
+
+#### Scenario: Reads follow the Read line
+- **WHEN** the search output names a page with headings in its `Read:` line
+- **THEN** the agent reads that page with exactly those headings
+
+### Requirement: Answerability measures
+For each task the evaluation SHALL compute the facts found in the retrieved text (the search output plus the read outputs, whitespace normalised, ordinal comparison) out of the facts total, whether the task is answerable (all facts found), the characters of the retrieved text and the characters of the whole-page baseline. The baseline SHALL be the `llms.txt` of every source the facts of the task come from plus the full text of every page the facts of the task come from. Characters SHALL be counted with line endings normalised to `\n`.
+
+#### Scenario: Fact found despite line breaks
+- **WHEN** a fact literal is spread over two lines in the retrieved text
+- **THEN** it counts as found
+
+#### Scenario: Baseline of a two-source task
+- **WHEN** the facts of a task come from one anvil page and one terp page
+- **THEN** its baseline is the characters of both `llms.txt` files plus both pages
+
+### Requirement: Answerability baseline snapshot
+A snapshot test SHALL record one line per task (id, facts found and total, missing facts named, calls, retrieved characters, baseline characters, ratio) and the totals (answerable tasks, share of facts found, total retrieved characters, total baseline characters, ratio), formatted with the invariant culture in task order, and SHALL fail when any of them differs from the approved snapshot.
+
+#### Scenario: Result unchanged
+- **WHEN** the tests run without a change to search, the tools or the fixture
+- **THEN** the snapshot test passes
+
+#### Scenario: A fact is lost
+- **WHEN** a change to ranking pushes a needed section out of the text the agent reads
+- **THEN** the snapshot test fails and the diff names the task and the missing fact
+
+### Requirement: Answerability floors
+Tests SHALL fail when the share of facts found, the number of answerable tasks or the cost claim falls below its floor, the floors being set from the measured values of the approved code. The cost claim is that the total retrieved characters are below the total whole-page baseline.
+
+#### Scenario: Floors hold
+- **WHEN** the evaluation runs on the approved code
+- **THEN** every floor is met
+
+#### Scenario: A floor is broken
+- **WHEN** a change lowers the share of facts found below its floor
+- **THEN** the floor test fails and names the measure, the floor and the measured value
+
+### Requirement: Evaluation scope is documented
+The documentation SHALL state that the evaluation measures whether the facts reach the agent and at what cost, not whether a model answers correctly, and SHALL describe how to approve a changed snapshot.
+
+#### Scenario: Scope stated
+- **WHEN** the section on the answerability evaluation is read
+- **THEN** it names the LLM benchmark as the measure of answer quality and gives the approval steps
+

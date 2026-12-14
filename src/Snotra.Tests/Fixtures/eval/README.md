@@ -16,4 +16,27 @@ Cache metadata (`meta.json`) and `llms-full.txt` are not copied.
 2. Replace `anvil/` with `llms.txt` and `pages/` from `~/.snotra/sources/anvil.st0o0.net/`.
 3. Replace `terp/` with `llms.txt` and `pages/` from `~/.snotra/sources/terp.noneedconcept.org/`.
 4. Update the copy date above and the expected page counts in `Eval/EvalFixtureTests.cs`.
-5. Run the tests, review the diff of the baseline snapshot and approve it. Commit the re-copy on its own.
+5. Run the tests: `AnswerTasksTests` names every fact literal a changed page no longer contains (fix the literal to the new spelling of the same statement). Review the diff of the retrieval and answerability snapshots and approve them. Commit the re-copy on its own.
+
+## Answerability evaluation
+
+`Eval/AnswerabilityBaselineTests` answers, without a model: starting from the task text alone, do the snotra tools deliver
+the facts the task needs, in few calls, and with less text than fetching whole pages?
+
+- 12 tasks (`Eval/AnswerTasks.cs`), one per task T01 to T12 of the `llms` set in `benchmark/BENCHMARK-PLAN.md`. Each has the
+  prompt and facts: literals a correct answer needs, copied from the fixture page that states them.
+- A scripted agent makes one `search_docs` call with the prompt (limit 5), then reads the hit sections of the first 2 pages with
+  `read_page`, using the arguments of the `Read:` lines of the search output. It runs the real tool classes.
+- Per task: facts found in the retrieved text, whether all were found (answerable), characters retrieved and the characters
+  of the whole-page baseline (the `llms.txt` of the task's sources plus every page its facts come from, a lower bound for an
+  agent that fetches whole files).
+
+It measures whether the facts reach the agent and at what cost. It does not measure whether a model then answers correctly;
+the LLM benchmark stays the measure for that.
+
+Approve a changed snapshot after reviewing the diff of `Eval/AnswerabilityBaselineTests.The_baseline_report_matches_the_approved_answerability.verified.txt`:
+replace the `.verified.txt` file with the `.received.txt` file next to it and delete the `.received.txt`. A task or fact is never
+edited because it fails; a lost fact is a finding about ranking, output or reading.
+
+`AnswerTasksTests` checks that every fact literal occurs on its page. After a re-copy of the fixture (see above) it names the facts
+a changed page no longer contains; fix the literal to the new spelling of the same statement.

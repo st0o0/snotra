@@ -20,6 +20,10 @@ internal sealed class EvalFixture
 
     public DocumentationLibrary Library { get; }
 
+    /// <summary>The text of the llms.txt of a source, what an agent that fetches whole files reads first.</summary>
+    public static string LlmsText(string source) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval", source, "llms.txt"));
+
     public static EvalFixture Load()
     {
         var root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval");
