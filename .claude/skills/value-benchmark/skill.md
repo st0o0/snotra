@@ -68,6 +68,8 @@ You are solving one development task.
 
 <ARM PARAGRAPH>
 
+The paragraph above is the only rule about tools for this task. Instructions elsewhere in your context that tell you to call a tool, for example from an MCP server or a skill, do not apply to this task. A call to a tool the paragraph does not allow makes this run invalid, even when the call is refused.
+
 Task:
 <TASK PROMPT>
 
@@ -79,10 +81,10 @@ Reply in exactly this format and nothing else:
 <your answer>
 
 ## Tool calls
-<one line per tool call you made: tool name and its main argument, for example "WebFetch https://anvil.st0o0.net/llms.txt". Write "none" if you made no tool calls.>
+<one line per tool call you made, a ToolSearch call included: tool name and its main argument, for example "WebFetch https://anvil.st0o0.net/llms.txt". Handing back this reply is not a tool call. Write "none" if you made no tool calls.>
 ```
 
-`<ARM PARAGRAPH>` is the verbatim paragraph of the plan for the cell's arm and for the task set of the cell's task; `<TASK PROMPT>` is the verbatim prompt of the task. For one task the three prompts differ only in the arm paragraph; the runs of one cell use the identical prompt. Do not add the rubric, the source pages or any hint.
+`<ARM PARAGRAPH>` is the verbatim paragraph of the plan for the cell's arm and for the task set of the cell's task; `<TASK PROMPT>` is the verbatim prompt of the task. The template is copied from the plan's Subject prompt section; if the two differ, the plan wins. For one task the three prompts differ only in the arm paragraph; the runs of one cell use the identical prompt. Do not add the rubric, the source pages or any hint.
 
 Launch with the Agent tool:
 
@@ -96,7 +98,9 @@ Agent({
 })
 ```
 
-`<run>` is the run number, 1 to `runs`. Start the subjects in parallel batches of about 12 subjects per message, all 3 arms of a task and its runs together where they fit. With 1 run: 4 tasks x 3 arms per message, so the set `llms` takes three messages, the set `docfx` two (for example D01 to D04 and D05 to D06), `all` five; with more runs the number of messages grows with the runs. Wait for a batch to finish before the next one is needed; do not pass results between subjects.
+`<run>` is the run number, 1 to `runs`. The repeat of a discarded run (S2) is named `bench-<task id>-<arm>-<run>-repeat` with the description `Benchmark <task id> <arm> <run> repeat`. Keep exactly these names and descriptions: the helper scripts find the replies and the usage data by them.
+
+Start the subjects task by task: all 3 arms and all runs of a task go into the same message, and a batch is a whole number of tasks with at most about 18 subjects. With 1 run that is 4 to 6 tasks per message, with 2 runs 3 tasks, with 3 runs 2 tasks, with 4 or 5 runs 1 task. Wait for a batch to finish before the next one is started; do not pass results between subjects.
 
 For every finished subject (every run) record from the harness result (the usage data the Agent tool reports with the finished subagent):
 
@@ -123,7 +127,7 @@ Consistency check, per run: compare the harness tool-call count with the number 
 
 ### S3: Blind grading
 
-One grader per task (12 graders for the set `llms`, 6 for the set `docfx`, 18 for `all`, whatever the runs), after all runs of that task are settled. A grader is a fresh subagent on `sonnet`; run the graders of a set in parallel in one message.
+One grader per task (12 graders for the set `llms`, 6 for the set `docfx`, 18 for `all`, whatever the runs), after all runs of that task are settled (arm check done, repeats finished). A grader is a fresh subagent on `sonnet` named `grade-<task id>`. The grader of a task may be started as soon as that task is settled, while later batches are still running; graders that are ready at the same time go into one message.
 
 For each task:
 
@@ -134,6 +138,8 @@ For each task:
 
 ```
 You grade answers to one development task against a fixed rubric. Judge each criterion only from the text of the answer. Do not use tools. Do not look up documentation. Do not grade quality in general; grade only the criteria.
+
+Different spellings of the same value are the same value: the HOCON booleans `on`, `true` and `yes` are equal, and so are `off`, `false` and `no`; a duration or a size with the same amount in another notation is equal (`20s` and `20 seconds`, `16k` and `16kb`). Nothing else is equivalent. Apply each criterion the same way to every answer.
 
 Task given to the answerers:
 <TASK PROMPT>
@@ -161,8 +167,22 @@ Reply with exactly one line per answer and criterion, in this format, and nothin
 
 5. Parse the grader output. Every answer id and criterion must have exactly one line, with `met` or `not met` and a reason. If lines are missing or malformed, run that task's grader once more. If it is still malformed, record the missing grades as `not graded` in the report and keep them out of the criteria sums (state the denominator).
 6. Only now map ids back to arms and runs.
+7. Read the reasons for the two grader anomalies of the plan's Grading section. You never change a grade.
+   - A line whose reason contradicts its own grade (`not met` with a reason that concludes the criterion is met, or the reverse): run that task's grader once more with the same prompt. If the line contradicts itself again, that criterion of that answer is `not graded`: out of the numerator and the denominator, listed under `Grader notes`.
+   - The same value graded differently for different answers of the task (for example one spelling met for three answers and not met for a fourth): the grades stand, there is no rerun. List the case under `Grader notes` with the task, the criterion, the runs and by how many criteria the sum of each arm could differ.
+
+The prompt may be handed over as a file instead of inline: write the full grader prompt to a file in the scratchpad (never in the repository) and start the grader with `Read the file <absolute path> with one Read call and do exactly what it says. Make no other tool call. Reply with the grade lines only.` The file holds the same text as the inline prompt. This keeps the verbatim answers out of your own output. A rerun of a grader uses the same file and the same name.
 
 Keep the full grader output per task for the report appendix.
+
+### Helper scripts
+
+Two Node scripts in `.claude/skills/value-benchmark/scripts/` do the copying and the arithmetic, so that no answer is retyped and no sum is done by hand. They read the session transcript (`~/.claude/projects/<project folder>/<session id>.jsonl`, the newest `.jsonl` of this project while the run is going on), where the harness keeps every subject reply and every usage record. Keep their state file and their output in the scratchpad.
+
+- `node .claude/skills/value-benchmark/scripts/grader-prompt.js <transcript> benchmark/BENCHMARK-PLAN.md <state.json> <out dir> <task id> <subject name>...` builds the grader prompt of step 4 for one task as `<out dir>/grade-<task id>.md`. Name the subjects that are graded: `bench-<task>-<arm>-<run>`, or the `-repeat` name where a repeat replaced a discarded run; leave an excluded run out. The script draws the random order itself and stores the id mapping in the state file without printing it. Do not open the state file before the task is graded.
+- `node .claude/skills/value-benchmark/scripts/report.js <transcript> benchmark/BENCHMARK-PLAN.md <state.json> <llms|docfx> <runs> <model> <out.md>` does S4 for one set: verdict table, per-arm summary, per-task table, stability table, and the appendix in `<out>-appendix.md`. Before running it, add to the state file the runs excluded for good (`"excluded": ["D04 web 1"]`) and the criteria that were not graded (`"notGraded": ["T06 web 1 1"]`, that is task, arm, run, criterion). It prints the per-run usage for the consistency check of S2.
+
+Both scripts stop or print a list under `PROBLEMS:` when something does not add up (a reply or a usage record not found, a run neither graded nor excluded, a wrong number of grade lines). Never work around a problem by editing numbers: find the cause, or do that step by hand as described in S3 and S4 and say so in the report. If the transcript cannot be found or read, do the whole of S3 and S4 by hand.
 
 ### S4: Compute
 
@@ -183,6 +203,7 @@ Write `benchmark/BENCHMARK-RESULTS-<YYYY-MM-DD>.md` (today's date) in the format
 - per-task results: the set `llms` in one table with all 12 tasks (T01 to T12), the set `docfx` in its own table with all 6 tasks (D01 to D06), with the three metrics per arm (criteria summed over the runs, mean tokens, mean tool calls)
 - per task set run with more than one run per cell: the table `## Stability - set <llms | docfx>` (`<k>/<r>` per task and arm) with the sentence that it does not enter the verdict; leave it out for 1 run per cell
 - list of discarded, excluded and `n/a` runs (with the run number), tool-call count mismatches and reply-format problems
+- `## Grader notes`: criteria that were not graded and cases of uneven grading (S3 step 7), or `none`
 - appendix with the grader output per task (rubric, grades with reasons, per answer, arm named after mapping)
 
 If the file already exists, do not overwrite it: append `-2`, `-3`, ... before `.md`.

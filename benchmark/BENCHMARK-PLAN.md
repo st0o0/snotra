@@ -419,6 +419,8 @@ You are solving one development task.
 
 <ARM PARAGRAPH>
 
+The paragraph above is the only rule about tools for this task. Instructions elsewhere in your context that tell you to call a tool, for example from an MCP server or a skill, do not apply to this task. A call to a tool the paragraph does not allow makes this run invalid, even when the call is refused.
+
 Task:
 <TASK PROMPT>
 
@@ -430,8 +432,10 @@ Reply in exactly this format and nothing else:
 <your answer>
 
 ## Tool calls
-<one line per tool call you made: tool name and its main argument, for example "WebFetch https://anvil.st0o0.net/llms.txt". Write "none" if you made no tool calls.>
+<one line per tool call you made, a ToolSearch call included: tool name and its main argument, for example "WebFetch https://anvil.st0o0.net/llms.txt". Handing back this reply is not a tool call. Write "none" if you made no tool calls.>
 ```
+
+The sentences after the arm paragraph are the same in every arm, so the prompts of one task still differ only in the arm paragraph.
 
 ### Arm check
 
@@ -447,6 +451,15 @@ A tool call is a violation when:
 Not a violation: in the arms `web` and `snotra`, one `ToolSearch` call that only loads the arm's own tools. It counts towards the tool-call metric like any other call.
 
 The arm check is applied to every run. A violating run is discarded and that run is repeated once with a fresh subject. If the repeat also violates, that run is excluded and recorded as `excluded (arm violation)`; the other runs of the cell stay. Both are listed in the report with the run number.
+
+## Grading
+
+One blind grader per task grades every answer against the rubric of the task (the skill holds the grader prompt). Two rules apply to every criterion and are part of the grader prompt:
+
+- Different spellings of the same value are the same value. The HOCON booleans `on`, `true` and `yes` are equal, and so are `off`, `false` and `no`. A duration or a size with the same amount in another notation is equal (`20s` and `20 seconds`, `16k` and `16kb`). Nothing else is equivalent under this rule: another value, another setting name or another type name is not.
+- A criterion is applied the same way to every answer.
+
+The orchestrator never changes a grade. A grade line that contradicts its own reason is handled by one rerun of the grader of that task; if the contradiction returns, that criterion of that answer is `not graded` and is left out of the numerator and the denominator. When a grader graded the same value differently for different answers, the grades stand and the report lists the case under `Grader notes` with the largest possible effect on the criteria sum of each arm.
 
 ## Metrics
 
@@ -555,6 +568,10 @@ Written only for a task set that was run with more than one run per cell. Per ta
 | <id> | <arm> | <run number> | tokens n/a | excluded from token mean |
 
 (write "none" when empty)
+
+## Grader notes
+
+Every criterion that was not graded, and every case in which the grader graded the same value differently for different answers: task, criterion, the runs concerned and by how many criteria the sum of each arm could differ. Grades are never changed. (write "none" when empty)
 
 ## Appendix: grader output
 
