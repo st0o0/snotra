@@ -13,6 +13,10 @@ namespace Snotra.Sources.Kinds.Docfx;
 public sealed partial class DocfxSource : IDocSource
 {
     private const int MaxTocDepth = 8;
+    private const int MaxIncludedFiles = 500;
+    private const string IncludesDirectoryName = "includes";
+
+    private static readonly System.Buffers.SearchValues<char> _unsafePathCharacters = System.Buffers.SearchValues.Create(":*?\"<>|");
 
     private readonly SourceStore _store;
     private readonly SnotraOptions _options;
@@ -113,7 +117,11 @@ public sealed partial class DocfxSource : IDocSource
         }
 
         // Pages converted from HTML are already plain markdown.
-        return Definition.Markdown is null ? PageText.Clean(text) : DocfxMarkdown.Convert(PageText.Clean(text));
+        return Definition.Markdown is not { } markdown
+            ? PageText.Clean(text)
+            : DocfxMarkdown.Convert(
+                PageText.Clean(text),
+                file => IncludeLocation(path, file, markdown) is { } include ? _store.ReadFile(Definition, include.CachePath) : null);
     }
 
     public Task<PageRead> ReadPageAsync(string path, CancellationToken cancellationToken) =>
@@ -154,8 +162,72 @@ public sealed partial class DocfxSource : IDocSource
             Log.MarkdownMissing(_logger, Definition.Name, missing.Path);
         }
 
+        outcomes.AddRange(await SyncIncludesAsync(_fetcher, tocPages, markdown, known, now, cancellationToken));
+
         Mirror.PersistMetadata(_store, Definition, existing, known, outcomes);
         return Mirror.Summarize(Definition, outcomes);
+    }
+
+    // The code a page includes lives in files next to the markdown sources; they are mirrored so that a page shows the code.
+    private async Task<IReadOnlyList<FileSync>> SyncIncludesAsync(
+        ConditionalFetcher fetcher,
+        IReadOnlyList<PageEntry> tocPages,
+        Uri markdown,
+        IReadOnlyDictionary<string, FileMetadata> known,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var fetches = new Dictionary<string, PageFetch>(StringComparer.Ordinal);
+        foreach (var page in tocPages)
+        {
+            var text = CachePath(page.Path) is { } file ? _store.ReadFile(Definition, file) : null;
+            if (text is null)
+            {
+                continue;
+            }
+
+            foreach (var include in DocfxCodeIncludes.Files(text).Select(f => IncludeLocation(page.Path, f, markdown)).OfType<IncludedFile>())
+            {
+                if (fetches.Count < MaxIncludedFiles)
+                {
+                    fetches.TryAdd(include.CachePath, new PageFetch(include.CachePath, Options: new FetchOptions(include.Url)));
+                }
+            }
+        }
+
+        var includes = await Mirror.SyncPagesAsync(fetcher, Definition, fetches.Values, known, now, _options.PageParallelism, cancellationToken);
+        foreach (var missing in includes.Where(o => o.Kind == SyncKind.Missing))
+        {
+            Log.IncludeMissing(_logger, Definition.Name, missing.Path);
+        }
+
+        return includes;
+    }
+
+    /// <summary>
+    /// Where a file that a page includes is fetched from and cached. The path is resolved against the markdown source of the
+    /// page; a file on another host than the markdown sources is not followed.
+    /// </summary>
+    private static IncludedFile? IncludeLocation(string pagePath, string file, Uri markdownBase)
+    {
+        var relative = CachePath(pagePath);
+        if (relative is null)
+        {
+            return null;
+        }
+
+        var pageUrl = ConditionalFetcher.Resolve(markdownBase, relative[(SourceStore.PagesDirectoryName.Length + 1)..]);
+        if (!Uri.TryCreate(pageUrl, file, out var url)
+            || !string.Equals(url.Scheme, markdownBase.Scheme, StringComparison.Ordinal)
+            || !string.Equals(url.Host, markdownBase.Host, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var path = SourceStore.NormalizePagePath(Uri.UnescapeDataString(url.AbsolutePath));
+        return path is null || path.AsSpan().IndexOfAny(_unsafePathCharacters) >= 0
+            ? null
+            : new IncludedFile($"{IncludesDirectoryName}{path}", url);
     }
 
     // Without a markdown base the pages of the table of contents are fetched as HTML and converted, up to the html page limit.
@@ -260,6 +332,9 @@ public sealed partial class DocfxSource : IDocSource
     {
         [LoggerMessage(Level = LogLevel.Information, Message = "Source {Source}: no markdown source for {Path}, skipping the page")]
         public static partial void MarkdownMissing(ILogger logger, string source, string path);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Source {Source}: included file {Path} does not exist, the page keeps a reference to it")]
+        public static partial void IncludeMissing(ILogger logger, string source, string path);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Source {Source}: page {Path} does not exist, skipping it")]
         public static partial void PageMissing(ILogger logger, string source, string path);

@@ -275,4 +275,65 @@ public sealed class DocfxSourceTests
         Assert.Equal("/articles/streams/basics.html", location.Path);
         Assert.Contains("Core Concepts", read.Text, StringComparison.Ordinal);
     }
+
+    private const string Sample = "class Sample\n{\n    #region run\n    void Run() { }\n    #endregion\n}";
+
+    private void ServeBasicsWithIncludes(string includes) =>
+        _handler.Serve($"{Markdown}/articles/streams/basics.md", $"# Basics\n\n{includes}", "\"with-includes\"", "text/plain");
+
+    [Fact]
+    public async Task Code_a_page_includes_is_mirrored_from_beside_the_markdown_sources_and_shown_in_the_page()
+    {
+        ServeBasicsWithIncludes("[!code-csharp[Main](../../../src/Docs/Sample.cs?name=run)]\n\n[!code[](../../conf/reference.conf)]");
+        _handler.Serve("https://raw.example/src/Docs/Sample.cs", Sample, "\"sample\"", "text/plain");
+        _handler.Serve($"{Markdown}/conf/reference.conf", "akka.test.timefactor = 1.0\n", "\"conf\"", "text/plain");
+
+        await RefreshAsync();
+
+        Assert.Equal(
+            "# Basics\n\n```csharp\nvoid Run() { }\n```\n\n```hocon\nakka.test.timefactor = 1.0\n```",
+            Source().ReadCachedPage("/articles/streams/basics.html"));
+        Assert.Equal(1, RequestedUrls.Count(u => u == "https://raw.example/src/Docs/Sample.cs"));
+        Assert.True(_fs.FileExists($"{CacheRoot}/sources/docs.example/includes/src/Docs/Sample.cs"));
+    }
+
+    [Fact]
+    public async Task A_setting_that_stands_only_in_an_included_file_is_found_by_search_with_its_line_as_excerpt()
+    {
+        ServeBasicsWithIncludes("[!code[](../../conf/reference.conf)]");
+        _handler.Serve($"{Markdown}/conf/reference.conf", "akka.test.zebrafactor = 7\n", "\"conf\"", "text/plain");
+        await RefreshAsync();
+        var library = new DocumentationLibrary(new ActiveSources([_definition]), _factory);
+
+        var hit = Assert.Single(library.Search(library.Sources, SectionSearch.Terms("zebrafactor"), 5));
+
+        Assert.Equal("/articles/streams/basics.html", hit.Path);
+        Assert.Equal("akka.test.zebrafactor = 7", hit.Excerpt);
+    }
+
+    [Fact]
+    public async Task A_file_included_by_two_pages_is_fetched_once()
+    {
+        ServeBasicsWithIncludes("[!code-csharp[Main](../../../src/Docs/Sample.cs?name=run)]");
+        _handler.Serve($"{Markdown}/articles/intro/what-is-akka.md", "# Intro\n\n[!code-csharp[Main](../../../src/Docs/Sample.cs?name=run)]", "\"intro\"", "text/plain");
+        _handler.Serve("https://raw.example/src/Docs/Sample.cs", Sample, "\"sample\"", "text/plain");
+
+        await RefreshAsync();
+
+        Assert.Equal(1, RequestedUrls.Count(u => u == "https://raw.example/src/Docs/Sample.cs"));
+    }
+
+    [Fact]
+    public async Task An_included_file_that_is_missing_or_on_another_host_leaves_a_reference_in_the_page()
+    {
+        ServeBasicsWithIncludes("[!code-csharp[Main](../../../src/Docs/Gone.cs?name=run)]\n\n[!code[](https://other.example/secret.conf)]");
+        _handler.Serve("https://other.example/secret.conf", "secret = 1", "\"secret\"", "text/plain");
+
+        await RefreshAsync();
+
+        Assert.Equal(
+            "# Basics\n\nCode sample (csharp): ../../../src/Docs/Gone.cs?name=run\n\nCode sample: https://other.example/secret.conf",
+            Source().ReadCachedPage("/articles/streams/basics.html"));
+        Assert.DoesNotContain(RequestedUrls, u => u.StartsWith("https://other.example", StringComparison.Ordinal));
+    }
 }

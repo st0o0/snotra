@@ -249,6 +249,16 @@ public sealed class SectionSearchTests
     }
 
     [Fact]
+    public void The_excerpt_shows_a_repeated_line_once()
+    {
+        var body = "```hocon\nfilter-leeway = 3s\n```\n\nAgain:\n\n```hocon\nfilter-leeway = 3s\n```";
+        var section = new DocSection(2, "Config", body, $"## Config\n\n{body}");
+        var terms = SectionSearch.Terms("filter leeway");
+
+        Assert.Equal("filter-leeway = 3s", SectionSearch.Excerpt(section, terms, Even(terms)));
+    }
+
+    [Fact]
     public void The_excerpt_is_the_first_line_when_no_line_carries_a_query_term()
     {
         var section = new DocSection(2, "Sewing", "First line.\n\nSecond line.", "## Sewing\n\nFirst line.\n\nSecond line.");

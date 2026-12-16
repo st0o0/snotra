@@ -20,6 +20,26 @@ public sealed class DocfxMarkdownTests
     }
 
     [Fact]
+    public void A_code_include_on_its_own_line_becomes_the_code_it_selects_when_the_file_is_at_hand()
+    {
+        var page = "Before.\n\n[!code-csharp[Main](../src/A.cs?name=Run)]\n\nAfter.";
+
+        var text = DocfxMarkdown.Convert(page, file => file == "../src/A.cs" ? "class A\n{\n    #region Run\n    void Run() { }\n    #endregion\n}" : null);
+
+        Assert.Equal("Before.\n\n```csharp\nvoid Run() { }\n```\n\nAfter.", text);
+    }
+
+    [Fact]
+    public void A_code_include_keeps_its_reference_when_the_file_or_the_region_is_missing()
+    {
+        var page = "[!code-csharp[Main](../src/A.cs?name=Gone)]\n\n[!code[](../src/B.conf)]";
+
+        var text = DocfxMarkdown.Convert(page, file => file == "../src/A.cs" ? "class A { }" : null);
+
+        Assert.Equal("Code sample (csharp): ../src/A.cs?name=Gone\n\nCode sample: ../src/B.conf", text);
+    }
+
+    [Fact]
     public void File_includes_become_a_reference()
     {
         Assert.Equal("Included file: shared/note.md", DocfxMarkdown.Convert("[!INCLUDE [note](shared/note.md)]"));

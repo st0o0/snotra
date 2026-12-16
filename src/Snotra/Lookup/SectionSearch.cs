@@ -133,7 +133,12 @@ internal static class SectionSearch
                 worth *= ValueLineBonus;
             }
 
-            pieces.Add((pieces.Count, Piece(line, anchor), worth));
+            // A line that a section repeats, such as a setting shown in two samples, is shown once.
+            var piece = Piece(line, anchor);
+            if (pieces.TrueForAll(p => !string.Equals(p.Text, piece, StringComparison.Ordinal)))
+            {
+                pieces.Add((pieces.Count, piece, worth));
+            }
         }
 
         if (pieces.Count == 0)

@@ -49,7 +49,7 @@ Without `kind`, refresh probes in this order and stores the result in the source
 
 Limits:
 
-- `docfx`: the generated API reference (items DocFX produced from code) is not listed.
+- `docfx`: the generated API reference (items DocFX produced from code) is not listed. With `markdown`, the files a page pulls in with `[!code...](path)` are mirrored too (same host as `markdown` only, at most 500 per source) and shown as code blocks: whole files, regions named with `?name=` and line ranges.
 - `negotiated`: not mirrored and not searchable; `search_docs` names it as skipped. Pages are read by path or by full URL with `read_page`.
 - `html`: at most 200 pages per source (`SNOTRA_HTML_PAGE_LIMIT`); the refresh result says how many were left out. `robots.txt` is respected for the user agent `snotra` (else `*`, simple prefix matching, the refresh result counts skipped pages). Responses that are not HTML (PDF, images) are skipped. The same cap and rules apply to a `docfx` source converted from HTML.
 - No site that needs a login or renders its content with JavaScript.
