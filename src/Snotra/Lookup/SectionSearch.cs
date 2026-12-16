@@ -14,8 +14,10 @@ internal static class SectionSearch
     private const double PageShare = 0.5;
     private const double PartShare = 0.5;
     private const double HeadingShare = 0.25;
-    private const int ExcerptLength = 200;
+    private const int ExcerptLength = 300;
     private const int ExcerptLeadIn = 60;
+    private const int PieceLength = 160;
+    private const double ValueLineBonus = 1.5;
 
     /// <summary>The terms a query is searched by. Function words are left out unless the query has nothing else.</summary>
     public static IReadOnlyList<string> Terms(string query)
@@ -95,36 +97,102 @@ internal static class SectionSearch
         return score;
     }
 
-    /// <summary>A short piece of the section body around the rarest query term it contains.</summary>
+    /// <summary>A short piece of the section body: the lines that carry the query terms, lines that state a value first.</summary>
     public static string Excerpt(DocSection section, IReadOnlyList<string> terms, SearchStatistics statistics)
     {
-        var text = string.Join(' ', section.Body.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (text.Length == 0)
+        var pieces = new List<(int Order, string Text, double Worth)>();
+        var inFence = false;
+        var first = string.Empty;
+        foreach (var raw in section.Body.Split('\n'))
         {
-            return section.Heading;
+            var line = string.Join(' ', raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            if (line.StartsWith("```", StringComparison.Ordinal))
+            {
+                inFence = !inFence;
+                continue;
+            }
+
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            if (first.Length == 0)
+            {
+                first = line;
+            }
+
+            var (worth, anchor) = Worth(line, terms, statistics);
+            if (worth <= 0)
+            {
+                continue;
+            }
+
+            if (inFence || line.Contains('=', StringComparison.Ordinal) || line.StartsWith('|'))
+            {
+                worth *= ValueLineBonus;
+            }
+
+            pieces.Add((pieces.Count, Piece(line, anchor), worth));
         }
 
-        var start = Math.Max(0, Anchor(text, terms, statistics) - ExcerptLeadIn);
-        var length = Math.Min(ExcerptLength, text.Length - start);
-        var excerpt = text.Substring(start, length);
-        return (start > 0 ? "..." : string.Empty) + excerpt + (start + length < text.Length ? "..." : string.Empty);
+        if (pieces.Count == 0)
+        {
+            return first.Length == 0 ? section.Heading : Piece(first, 0);
+        }
+
+        var chosen = new List<(int Order, string Text, double Worth)>();
+        var used = 0;
+        foreach (var piece in pieces.OrderByDescending(p => p.Worth).ThenBy(p => p.Order))
+        {
+            if (chosen.Count > 0 && used + piece.Text.Length > ExcerptLength)
+            {
+                continue;
+            }
+
+            chosen.Add(piece);
+            used += piece.Text.Length;
+        }
+
+        return string.Join(" ... ", chosen.OrderBy(p => p.Order).Select(p => p.Text));
     }
 
-    private static int Anchor(string text, IReadOnlyList<string> terms, SearchStatistics statistics)
+    /// <summary>What the query terms in a line are worth, each term once, and where the rarest of them stands.</summary>
+    private static (double Worth, int Anchor) Worth(string line, IReadOnlyList<string> terms, SearchStatistics statistics)
     {
-        var words = Tokenizer.Words(text);
-        foreach (var term in terms.OrderByDescending(t => statistics.Rarity[t]))
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var worth = 0.0;
+        var anchor = 0;
+        var rarest = 0.0;
+        foreach (var word in Tokenizer.Words(line))
         {
-            foreach (var word in words)
+            foreach (var form in Tokenizer.Forms(word.Text).Where(terms.Contains))
             {
-                if (Tokenizer.Forms(word.Text).Contains(term))
+                if (seen.Add(form))
                 {
-                    return word.Start;
+                    worth += statistics.Rarity[form];
+                }
+
+                if (statistics.Rarity[form] > rarest)
+                {
+                    rarest = statistics.Rarity[form];
+                    anchor = word.Start;
                 }
             }
         }
 
-        return 0;
+        return (worth, anchor);
+    }
+
+    private static string Piece(string line, int anchor)
+    {
+        if (line.Length <= PieceLength)
+        {
+            return line;
+        }
+
+        var start = Math.Max(0, Math.Min(anchor - ExcerptLeadIn, line.Length - PieceLength));
+        return (start > 0 ? "..." : string.Empty) + line.Substring(start, PieceLength) + (start + PieceLength < line.Length ? "..." : string.Empty);
     }
 
     private static int Add(Dictionary<string, double> weights, string? text, int weight)

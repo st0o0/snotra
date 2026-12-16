@@ -1,12 +1,13 @@
 ﻿Answerable tasks: 5/6
 Facts found: 29/30 (0.967)
-Retrieved chars: 82955
+Facts in the search output alone: 11/30
+Retrieved chars: 85223
 Baseline chars: 111964
-Ratio: 0.74
+Ratio: 0.76
 
-D01 | facts 6/6 | missing: - | calls 2 | retrieved 8307 | baseline 7894 | ratio 1.05
-D02 | facts 3/3 | missing: - | calls 3 | retrieved 14425 | baseline 13632 | ratio 1.06
-D03 | facts 5/6 | missing: "active-strategy = keep-majority" (akka /articles/clustering/split-brain-resolver.md) | calls 2 | retrieved 16565 | baseline 25939 | ratio 0.64
-D04 | facts 7/7 | missing: - | calls 3 | retrieved 21150 | baseline 26277 | ratio 0.80
-D05 | facts 4/4 | missing: - | calls 3 | retrieved 11172 | baseline 27683 | ratio 0.40
-D06 | facts 4/4 | missing: - | calls 2 | retrieved 11336 | baseline 10539 | ratio 1.08
+D01 | facts 6/6 | in search 3 | missing: - | calls 2 | retrieved 8665 | baseline 7894 | ratio 1.10
+D02 | facts 3/3 | in search 1 | missing: - | calls 3 | retrieved 14905 | baseline 13632 | ratio 1.09
+D03 | facts 5/6 | in search 1 | missing: "active-strategy = keep-majority" (akka /articles/clustering/split-brain-resolver.md) | calls 2 | retrieved 17118 | baseline 25939 | ratio 0.66
+D04 | facts 7/7 | in search 2 | missing: - | calls 3 | retrieved 21581 | baseline 26277 | ratio 0.82
+D05 | facts 4/4 | in search 2 | missing: - | calls 3 | retrieved 11528 | baseline 27683 | ratio 0.42
+D06 | facts 4/4 | in search 2 | missing: - | calls 2 | retrieved 11426 | baseline 10539 | ratio 1.08

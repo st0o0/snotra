@@ -39,7 +39,7 @@ internal sealed partial class ScriptedAgent
             text.Append(await _read.ReadPage(read.Source, read.Path, read.Heading, cancellationToken));
         }
 
-        return new AgentRun(reads, text.ToString());
+        return new AgentRun(reads, searchOutput, text.ToString());
     }
 
     private static IEnumerable<AgentReadCall> ReadLines(string searchOutput) =>

@@ -193,16 +193,68 @@ public sealed class SectionSearchTests
         Assert.Equal(["/p0.md", "/p1.md", "/p2.md", "/p3.md"], hits.Select(h => h.Path));
     }
 
+    private static SearchStatistics Even(IReadOnlyList<string> terms) => new(10, terms.ToDictionary(t => t, _ => 1.0, StringComparer.Ordinal));
+
     [Fact]
-    public void The_excerpt_starts_before_the_rarest_term_as_a_whole_word()
+    public void The_excerpt_cuts_a_long_line_around_the_rarest_term_as_a_whole_word()
     {
-        var body = "needlework " + string.Concat(Enumerable.Repeat("filler ", 19)) + "needle tail";
+        var body = "needlework " + string.Concat(Enumerable.Repeat("filler ", 30)) + "needle tail";
         var section = new DocSection(2, "Sewing", body, $"## Sewing\n\n{body}");
         var statistics = new SearchStatistics(10, new Dictionary<string, double> { ["filler"] = 0.1, ["needl"] = 2.0 });
 
         var excerpt = SectionSearch.Excerpt(section, SectionSearch.Terms("filler needle"), statistics);
 
-        Assert.Equal("...ler filler filler filler filler filler filler filler filler needle tail", excerpt);
+        Assert.Equal("...r " + string.Concat(Enumerable.Repeat("filler ", 21)) + "needle tail", excerpt);
+    }
+
+    [Fact]
+    public void The_excerpt_joins_the_lines_that_carry_query_terms_in_page_order_without_the_fence_marks()
+    {
+        var body = "Wait until the cluster is stable.\n\nUnrelated line.\n\n```hocon\nstable-after = 20s\n```";
+        var section = new DocSection(2, "Timing", body, $"## Timing\n\n{body}");
+        var terms = SectionSearch.Terms("stable after");
+
+        var excerpt = SectionSearch.Excerpt(section, terms, Even(terms));
+
+        Assert.Equal("Wait until the cluster is stable. ... stable-after = 20s", excerpt);
+    }
+
+    [Fact]
+    public void The_excerpt_keeps_the_lines_worth_most_within_its_budget_and_counts_a_value_line_higher()
+    {
+        var prose = "gamma " + new string('a', 144);
+        var better = "beta gamma " + new string('b', 139);
+        var setting = "gamma = " + new string('c', 142);
+        var body = $"{prose}\n\n{better}\n\n{setting}";
+        var section = new DocSection(2, "Greek", body, $"## Greek\n\n{body}");
+        var terms = SectionSearch.Terms("beta gamma");
+
+        var excerpt = SectionSearch.Excerpt(section, terms, Even(terms));
+
+        Assert.Equal($"{better} ... {setting}", excerpt);
+    }
+
+    [Fact]
+    public void The_excerpt_counts_a_table_row_as_a_value_line()
+    {
+        var prose = "The delta option is described in this long sentence. " + new string('a', 150);
+        var body = $"{prose}\n\n| `delta` | 3 seconds |";
+        var section = new DocSection(2, "Options", body, $"## Options\n\n{body}");
+        var terms = SectionSearch.Terms("delta");
+
+        var excerpt = SectionSearch.Excerpt(section, terms, Even(terms));
+
+        Assert.StartsWith("The delta option is described", excerpt, StringComparison.Ordinal);
+        Assert.EndsWith(" ... | `delta` | 3 seconds |", excerpt, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_excerpt_is_the_first_line_when_no_line_carries_a_query_term()
+    {
+        var section = new DocSection(2, "Sewing", "First line.\n\nSecond line.", "## Sewing\n\nFirst line.\n\nSecond line.");
+        var statistics = new SearchStatistics(10, new Dictionary<string, double> { ["sewing"] = 1.0 });
+
+        Assert.Equal("First line.", SectionSearch.Excerpt(section, ["sewing"], statistics));
     }
 
     [Fact]

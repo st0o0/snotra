@@ -1,0 +1,16 @@
+﻿Facts in the search outputs: 35/76
+Searches: 22
+Chars: 44615
+
+T01 | facts 4/5 | searches 1 | chars 1690
+T02 | facts 2/4 | searches 2 | chars 4238
+T03 | facts 5/9 | searches 1 | chars 2011
+T04 | facts 3/8 | searches 1 | chars 2243
+T05 | facts 2/6 | searches 4 | chars 8153
+T06 | facts 2/5 | searches 2 | chars 4336
+T07 | facts 1/6 | searches 2 | chars 4424
+T08 | facts 4/6 | searches 1 | chars 1774
+T09 | facts 5/6 | searches 2 | chars 4185
+T10 | facts 3/9 | searches 2 | chars 3294
+T11 | facts 1/6 | searches 2 | chars 4245
+T12 | facts 3/6 | searches 2 | chars 4022

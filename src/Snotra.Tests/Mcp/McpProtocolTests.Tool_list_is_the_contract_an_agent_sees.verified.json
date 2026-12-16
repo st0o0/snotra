@@ -24,7 +24,7 @@
   },
   {
     "name": "search_docs",
-    "description": "Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by the combined relevance of their hit sections (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`).",
+    "description": "Search the documentation sources with a question or keywords. Returns the best matching sections grouped by page: per page the source and path, one bullet per hit section with its heading and a short excerpt, and a ready `Read:` line. Pages are ordered by the combined relevance of their hit sections (rare words and words in a heading count most). Prefer it over guessing: use it first when you need to know how something is done, then copy the `Read:` call to read all hit sections of that page at once (several headings are separated by `;`). One search per question is usually enough: read a hit before you search again, and do not repeat a query in other words.",
     "inputSchema": {
       "type": "object",
       "properties": {

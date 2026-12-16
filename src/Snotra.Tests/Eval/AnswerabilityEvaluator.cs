@@ -17,7 +17,9 @@ internal sealed class AnswerabilityEvaluator
         var run = await _agent.RunAsync(task.Prompt, cancellationToken);
         var normalized = FactText.Normalize(run.Text);
         var missing = task.Facts.Where(fact => !normalized.Contains(FactText.Normalize(fact.Literal), StringComparison.Ordinal)).ToList();
-        return new AnswerabilityResult(task, missing, run.Calls, FactText.Length(run.Text), Baseline(task));
+        var search = FactText.Normalize(run.SearchText);
+        var inSearch = task.Facts.Count(fact => search.Contains(FactText.Normalize(fact.Literal), StringComparison.Ordinal));
+        return new AnswerabilityResult(task, missing, inSearch, run.Calls, FactText.Length(run.Text), Baseline(task));
     }
 
     public async Task<IReadOnlyList<AnswerabilityResult>> EvaluateAsync(IReadOnlyList<AnswerTask> tasks, CancellationToken cancellationToken)

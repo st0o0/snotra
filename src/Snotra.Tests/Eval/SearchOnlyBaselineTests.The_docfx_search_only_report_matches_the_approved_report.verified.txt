@@ -1,0 +1,10 @@
+﻿Facts in the search outputs: 17/30
+Searches: 11
+Chars: 23900
+
+D01 | facts 4/6 | searches 2 | chars 4200
+D02 | facts 3/3 | searches 2 | chars 4173
+D03 | facts 2/6 | searches 1 | chars 2301
+D04 | facts 3/7 | searches 1 | chars 2179
+D05 | facts 3/4 | searches 4 | chars 9025
+D06 | facts 2/4 | searches 1 | chars 2022

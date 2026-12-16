@@ -47,3 +47,12 @@ edited because it fails; a lost fact is a finding about ranking, output or readi
 
 `AnswerTasksTests` checks that every fact literal occurs on its page. After a re-copy of the fixture (see above) it names the facts
 a changed page no longer contains; fix the literal to the new spelling of the same statement.
+
+## Search-only measure
+
+`Eval/SearchOnlyBaselineTests` answers a narrower question: what do the search results alone show? `Eval/AgentQueries.cs`
+holds, for each of the 18 tasks, the queries a model wrote for it: every distinct query of the first run of the task in the
+`snotra` arm of the value benchmark with Haiku (set `llms` on 2026-12-14, set `docfx` on 2026-12-15), verbatim. They are run
+through `search_docs` with no read, and the facts of the task that occur in the outputs are counted. The scripted agent above
+searches with the whole task prompt, which is not how an agent asks; these queries are. They are a sample (one model, one run
+per task) and are never edited because of a result. Approve a changed snapshot the same way as above.
