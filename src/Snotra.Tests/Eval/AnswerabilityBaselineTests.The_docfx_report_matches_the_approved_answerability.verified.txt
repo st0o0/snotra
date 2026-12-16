@@ -1,0 +1,12 @@
+﻿Answerable tasks: 5/6
+Facts found: 29/30 (0.967)
+Retrieved chars: 82955
+Baseline chars: 111964
+Ratio: 0.74
+
+D01 | facts 6/6 | missing: - | calls 2 | retrieved 8307 | baseline 7894 | ratio 1.05
+D02 | facts 3/3 | missing: - | calls 3 | retrieved 14425 | baseline 13632 | ratio 1.06
+D03 | facts 5/6 | missing: "active-strategy = keep-majority" (akka /articles/clustering/split-brain-resolver.md) | calls 2 | retrieved 16565 | baseline 25939 | ratio 0.64
+D04 | facts 7/7 | missing: - | calls 3 | retrieved 21150 | baseline 26277 | ratio 0.80
+D05 | facts 4/4 | missing: - | calls 3 | retrieved 11172 | baseline 27683 | ratio 0.40
+D06 | facts 4/4 | missing: - | calls 2 | retrieved 11336 | baseline 10539 | ratio 1.08

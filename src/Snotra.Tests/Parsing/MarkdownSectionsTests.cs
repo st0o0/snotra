@@ -123,6 +123,73 @@ public sealed class MarkdownSectionsTests
         Assert.Empty(result.NotFound);
     }
 
+    private const string List = "not included (pass a name as heading to read it):";
+
+    private static readonly string _one = new('x', 5000);
+    private static readonly string _deep = new('y', 2000);
+    private static readonly string _two = new('z', 2500);
+
+    /// <summary>"Big" is 9547 characters with its sub-sections: "One" (7022 with "Deep") and "Two" (2509).</summary>
+    private static readonly string _large =
+        $"# Doc\n\n## Big\n\nOwn.\n\n### One\n\n{_one}\n\n#### Deep\n\n{_deep}\n\n### Two\n\n{_two}\n\n## After\n\nA.";
+
+    [Fact]
+    public void ExtractMany_returns_a_large_section_without_its_subsections_and_lists_them_with_their_sizes()
+    {
+        var result = MarkdownSections.ExtractMany(_large, "Big");
+
+        Assert.Equal($"## Big\n\nOwn.\n\nSub-sections of 'Big' {List}\n- One (7022 chars)\n- Two (2509 chars)", result.Text);
+        Assert.Empty(result.NotFound);
+    }
+
+    [Fact]
+    public void ExtractMany_returns_a_named_subsection_of_a_large_section_and_leaves_it_out_of_the_list()
+    {
+        var result = MarkdownSections.ExtractMany(_large, "Two; Big");
+
+        Assert.Equal($"## Big\n\nOwn.\n\nSub-sections of 'Big' {List}\n- One (7022 chars)\n\n### Two\n\n{_two}", result.Text);
+    }
+
+    [Fact]
+    public void ExtractMany_leaves_the_list_out_when_every_subsection_is_named()
+    {
+        var result = MarkdownSections.ExtractMany(_large, "Big; One; Two");
+
+        Assert.Equal(
+            $"## Big\n\nOwn.\n\n### One\n\n{_one}\n\nSub-sections of 'One' {List}\n- Deep (2011 chars)\n\n### Two\n\n{_two}",
+            result.Text);
+    }
+
+    [Fact]
+    public void ExtractMany_returns_a_section_of_exactly_the_limit_with_its_subsections()
+    {
+        var body = new string('x', MarkdownSections.WholeSectionLimit - "## Big\n\n\n\n### Sub\n\nS.".Length);
+        var page = $"# Doc\n\n## Big\n\n{body}\n\n### Sub\n\nS.";
+
+        var result = MarkdownSections.ExtractMany(page, "Big");
+
+        Assert.Equal($"## Big\n\n{body}\n\n### Sub\n\nS.", result.Text);
+        Assert.Equal(6000, result.Text?.Length);
+    }
+
+    [Fact]
+    public void ExtractMany_returns_a_large_section_without_subsections_whole()
+    {
+        var body = new string('x', 9000);
+
+        var result = MarkdownSections.ExtractMany($"# Doc\n\n## Big\n\n{body}\n\n## After\n\nA.", "Big");
+
+        Assert.Equal($"## Big\n\n{body}", result.Text);
+    }
+
+    [Fact]
+    public void ExtractMany_lists_the_sections_of_a_long_page_when_its_title_is_named()
+    {
+        var result = MarkdownSections.ExtractMany(_large, "Doc");
+
+        Assert.Equal($"# Doc\n\nSub-sections of 'Doc' {List}\n- Big (9547 chars)\n- After (12 chars)", result.Text);
+    }
+
     [Fact]
     public void ExtractMany_returns_a_section_once_when_it_is_named_twice()
     {

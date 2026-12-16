@@ -1,17 +1,15 @@
-using Snotra.Lookup;
-
 namespace Snotra.Tests.Eval;
 
 /// <summary>Runs each task through the scripted agent and measures which facts reached it, at what cost, against the whole-page baseline.</summary>
 internal sealed class AnswerabilityEvaluator
 {
-    private readonly DocumentationLibrary _library;
+    private readonly EvalFixture _fixture;
     private readonly ScriptedAgent _agent;
 
-    public AnswerabilityEvaluator(DocumentationLibrary library)
+    public AnswerabilityEvaluator(EvalFixture fixture)
     {
-        _library = library;
-        _agent = new ScriptedAgent(library);
+        _fixture = fixture;
+        _agent = new ScriptedAgent(fixture.Library);
     }
 
     public async Task<AnswerabilityResult> EvaluateAsync(AnswerTask task, CancellationToken cancellationToken)
@@ -33,14 +31,14 @@ internal sealed class AnswerabilityEvaluator
         return results;
     }
 
-    /// <summary>The least a fetch-whole-files agent reads: the llms.txt of every source the facts come from and every page the facts come from.</summary>
+    /// <summary>The least a fetch-whole-files agent reads: the index file of every source the facts come from and every page the facts come from.</summary>
     private int Baseline(AnswerTask task)
     {
-        var index = task.Facts.Select(f => f.Source).Distinct(StringComparer.Ordinal).Sum(source => FactText.Length(EvalFixture.LlmsText(source)));
+        var index = task.Facts.Select(f => f.Source).Distinct(StringComparer.Ordinal).Sum(source => FactText.Length(_fixture.IndexText(source)));
         var pages = task.Facts.Select(f => (f.Source, f.Path)).Distinct().Sum(page => FactText.Length(PageText(page.Source, page.Path)));
         return index + pages;
     }
 
     private string PageText(string source, string path) =>
-        _library.Find(source)?.ReadCachedPage(path) ?? throw new InvalidOperationException($"Fixture page {source} {path} is missing.");
+        _fixture.Library.Find(source)?.ReadCachedPage(path) ?? throw new InvalidOperationException($"Fixture page {source} {path} is missing.");
 }

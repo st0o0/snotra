@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Snotra.Models;
@@ -6,6 +7,9 @@ namespace Snotra.Parsing;
 
 internal static partial class MarkdownSections
 {
+    /// <summary>A requested section that is longer than this with its sub-sections is returned without them.</summary>
+    internal const int WholeSectionLimit = 6000;
+
     [GeneratedRegex(@"\s+#+$")]
     private static partial Regex ClosingHashes();
 
@@ -60,7 +64,7 @@ internal static partial class MarkdownSections
     {
         var sections = Parse(markdown);
         var start = Find(sections, heading);
-        return start < 0 ? null : TextOf(sections, start);
+        return start < 0 ? null : Select(sections, start, new SortedSet<int> { start }).Text;
     }
 
     /// <summary>Resolves several headings separated by ';' to sections in page order. The whole argument is tried as one heading first.</summary>
@@ -70,7 +74,7 @@ internal static partial class MarkdownSections
         var whole = Find(sections, headings);
         if (whole >= 0)
         {
-            return new SectionSelection(TextOf(sections, whole), []);
+            return new SectionSelection(Select(sections, whole, new SortedSet<int> { whole }).Text, []);
         }
 
         var starts = new SortedSet<int>();
@@ -97,11 +101,47 @@ internal static partial class MarkdownSections
         var coveredUntil = -1;
         foreach (var start in starts.Where(start => start >= coveredUntil))
         {
-            texts.Add(TextOf(sections, start));
-            coveredUntil = EndOf(sections, start);
+            var selected = Select(sections, start, starts);
+            texts.Add(selected.Text);
+            coveredUntil = selected.CoveredUntil;
         }
 
         return new SectionSelection(texts.Count == 0 ? null : string.Join("\n\n", texts), notFound);
+    }
+
+    /// <summary>
+    /// The text returned for one requested section: with its sub-sections when the whole is at most <see cref="WholeSectionLimit"/>,
+    /// otherwise its own text and a list of the direct sub-sections that were not requested themselves, each with its size.
+    /// </summary>
+    private static (string Text, int CoveredUntil) Select(IReadOnlyList<DocSection> sections, int start, SortedSet<int> requested)
+    {
+        var end = EndOf(sections, start);
+        var whole = TextOf(sections, start);
+        if (end == start + 1 || whole.Length <= WholeSectionLimit)
+        {
+            return (whole, end);
+        }
+
+        var text = new StringBuilder(sections[start].Text);
+        var listed = DirectSubsections(sections, start, end).Where(child => !requested.Contains(child)).ToList();
+        if (listed.Count > 0)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"\n\nSub-sections of '{PlainText(sections[start].Heading)}' not included (pass a name as heading to read it):");
+            foreach (var child in listed)
+            {
+                text.Append(CultureInfo.InvariantCulture, $"\n- {PlainText(sections[child].Heading)} ({TextOf(sections, child).Length} chars)");
+            }
+        }
+
+        return (text.ToString(), start + 1);
+    }
+
+    private static IEnumerable<int> DirectSubsections(IReadOnlyList<DocSection> sections, int start, int end)
+    {
+        for (var child = start + 1; child < end; child = EndOf(sections, child))
+        {
+            yield return child;
+        }
     }
 
     private static int Find(IReadOnlyList<DocSection> sections, string heading)

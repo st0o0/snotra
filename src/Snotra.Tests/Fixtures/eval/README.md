@@ -31,6 +31,13 @@ the facts the task needs, in few calls, and with less text than fetching whole p
   of the whole-page baseline (the `llms.txt` of the task's sources plus every page its facts come from, a lower bound for an
   agent that fetches whole files).
 
+The 6 tasks D01 to D06 of the `docfx` set (`AnswerTasks.Docfx`) run the same way against their own fixture,
+`Fixtures/eval-docfx/akka`: the mirrored markdown of the seven Akka.NET articles the set cites (copied on 2026-12-16 from
+`~/.snotra/sources/getakka.net/pages`, Apache-2.0, paths ending in `.md`) and an `llms.txt` written for the fixture, because
+the site publishes none. The akka pages are kept apart so that their sections do not enter the ranking of the anvil and terp
+evaluation. With seven pages the search is easy there; this part measures how much text the reads return. Its snapshot is
+`Eval/AnswerabilityBaselineTests.The_docfx_report_matches_the_approved_answerability.verified.txt`.
+
 It measures whether the facts reach the agent and at what cost. It does not measure whether a model then answers correctly;
 the LLM benchmark stays the measure for that.
 

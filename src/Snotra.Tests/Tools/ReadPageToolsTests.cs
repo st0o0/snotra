@@ -39,6 +39,20 @@ public sealed class ReadPageToolsTests
             await tools.ReadPage("rich", "/guide.md", "Nope", Ct));
     }
 
+    [Fact]
+    public async Task A_large_section_is_returned_without_its_subsections_and_lists_them()
+    {
+        var keep = new string('k', 3000);
+        var oldest = new string('o', 3000);
+        var tools = new ReadPageTools(new CachedLibrary()
+            .AddPage(CachedLibrary.Rich, "/sbr.md", $"# SBR\n\n## Picking a Strategy\n\nOverview.\n\n### Keep `Majority`\n\n{keep}\n\n### Keep Oldest\n\n{oldest}", "SBR")
+            .Build());
+
+        Assert.Equal(
+            "## Picking a Strategy\n\nOverview.\n\nSub-sections of 'Picking a Strategy' not included (pass a name as heading to read it):\n- Keep Majority (3021 chars)\n- Keep Oldest (3017 chars)",
+            await tools.ReadPage("rich", "/sbr.md", "Picking a Strategy", Ct));
+    }
+
     private static ReadPageTools CreatePersistenceTools() => new(new CachedLibrary()
         .AddPage(CachedLibrary.Rich, "/p.md", "# Persistence\n\n## Recovery\n\nR.\n\n## Internal Stash\n\nS.\n\n## Failures\n\nF.", "Persistence")
         .Build());

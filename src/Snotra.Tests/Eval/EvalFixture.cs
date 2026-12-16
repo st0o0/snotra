@@ -5,30 +5,32 @@ using Snotra.Tests.Support;
 
 namespace Snotra.Tests.Eval;
 
-/// <summary>The frozen anvil and terp documentation under Fixtures/eval, served through FakeDocSource so only file access is replaced.</summary>
+/// <summary>
+/// Frozen documentation served through FakeDocSource so only file access is replaced: anvil and terp under Fixtures/eval,
+/// and apart from them the akka pages of the docfx task set under Fixtures/eval-docfx.
+/// </summary>
 internal sealed class EvalFixture
 {
-    private static readonly string[] _sourceNames = ["anvil", "terp"];
+    private readonly string _root;
 
-    private EvalFixture(IReadOnlyList<FakeDocSource> sources)
+    private EvalFixture(string root, IReadOnlyList<string> sourceNames)
     {
-        Sources = sources;
-        Library = FakeLibrary.Build([.. sources]);
+        _root = root;
+        Sources = [.. sourceNames.Select(name => LoadSource(root, name))];
+        Library = FakeLibrary.Build([.. Sources]);
     }
 
     public IReadOnlyList<FakeDocSource> Sources { get; }
 
     public DocumentationLibrary Library { get; }
 
-    /// <summary>The text of the llms.txt of a source, what an agent that fetches whole files reads first.</summary>
-    public static string LlmsText(string source) =>
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval", source, "llms.txt"));
+    /// <summary>The text of the index file of a source, what an agent that fetches whole files reads first.</summary>
+    public string IndexText(string source) => File.ReadAllText(Path.Combine(_root, source, "llms.txt"));
 
-    public static EvalFixture Load()
-    {
-        var root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval");
-        return new EvalFixture([.. _sourceNames.Select(name => LoadSource(root, name))]);
-    }
+    public static EvalFixture Load() => new(Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval"), ["anvil", "terp"]);
+
+    /// <summary>The akka pages alone, so that their sections do not enter the ranking of the anvil and terp evaluation.</summary>
+    public static EvalFixture LoadDocfx() => new(Path.Combine(AppContext.BaseDirectory, "Fixtures", "eval-docfx"), ["akka"]);
 
     private static FakeDocSource LoadSource(string root, string name)
     {

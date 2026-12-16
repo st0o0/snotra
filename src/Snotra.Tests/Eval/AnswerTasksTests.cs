@@ -12,12 +12,25 @@ public sealed class AnswerTasksTests
     }
 
     [Fact]
-    public void Every_fact_literal_occurs_on_its_fixture_page()
+    public void The_docfx_tasks_are_D01_to_D06_in_order_and_each_has_a_prompt_and_facts()
     {
-        var fixture = EvalFixture.Load();
+        Assert.Equal(["D01", "D02", "D03", "D04", "D05", "D06"], AnswerTasks.Docfx.Select(t => t.Id));
+        Assert.Equal([], AnswerTasks.Docfx.Where(t => string.IsNullOrWhiteSpace(t.Prompt) || t.Facts.Count == 0).Select(t => t.Id));
+    }
+
+    [Fact]
+    public void Every_fact_literal_occurs_on_its_fixture_page() =>
+        Assert.Equal([], MissingLiterals(EvalFixture.Load(), AnswerTasks.All));
+
+    [Fact]
+    public void Every_fact_literal_of_the_docfx_tasks_occurs_on_its_fixture_page() =>
+        Assert.Equal([], MissingLiterals(EvalFixture.LoadDocfx(), AnswerTasks.Docfx));
+
+    private static List<string> MissingLiterals(EvalFixture fixture, IReadOnlyList<AnswerTask> tasks)
+    {
         var missing = new List<string>();
 
-        foreach (var (task, fact) in AnswerTasks.All.SelectMany(t => t.Facts.Select(f => (t, f))))
+        foreach (var (task, fact) in tasks.SelectMany(t => t.Facts.Select(f => (t, f))))
         {
             var text = fixture.Library.Find(fact.Source)?.ReadCachedPage(fact.Path);
             if (text is null || !FactText.Contains(text, fact.Literal))
@@ -26,6 +39,6 @@ public sealed class AnswerTasksTests
             }
         }
 
-        Assert.Equal([], missing);
+        return missing;
     }
 }

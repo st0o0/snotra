@@ -59,7 +59,7 @@
   },
   {
     "name": "read_page",
-    "description": "Read the markdown of one documentation page, or of selected sections of it when headings are given. Use it after list_pages or search_docs gave you a source and path. Prefer passing headings over reading a whole long page; read all the sections you need from one page in one call; very long output is cut off with a notice.",
+    "description": "Read the markdown of one documentation page, or of selected sections of it when headings are given. Use it after list_pages or search_docs gave you a source and path. Prefer passing headings over reading a whole long page; read all the sections you need from one page in one call. A long section is returned without its sub-sections, followed by their names and sizes: name the ones you need. Very long output is cut off with a notice.",
     "inputSchema": {
       "type": "object",
       "properties": {

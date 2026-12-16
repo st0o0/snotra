@@ -17,7 +17,7 @@ public sealed class ReadPageTools
         _library = library;
     }
 
-    [McpServerTool(Name = "read_page", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = true), Description("Read the markdown of one documentation page, or of selected sections of it when headings are given. Use it after list_pages or search_docs gave you a source and path. Prefer passing headings over reading a whole long page; read all the sections you need from one page in one call; very long output is cut off with a notice.")]
+    [McpServerTool(Name = "read_page", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = true), Description("Read the markdown of one documentation page, or of selected sections of it when headings are given. Use it after list_pages or search_docs gave you a source and path. Prefer passing headings over reading a whole long page; read all the sections you need from one page in one call. A long section is returned without its sub-sections, followed by their names and sizes: name the ones you need. Very long output is cut off with a notice.")]
     public async Task<string> ReadPage(
         [Description("Source name, as shown by list_pages or search_docs.")] string source,
         [Description("Page path, for example '/csharp/type-design.md', or the full URL of a page inside a loaded source (required for sources without an index).")] string path,

@@ -11,6 +11,20 @@ public sealed class EvalFixtureTests
         Assert.All(fixture.Library.Sources, s => Assert.True(s.IsSearchable));
     }
 
+    [Fact]
+    public void The_docfx_fixture_provides_the_seven_akka_pages_apart_from_anvil_and_terp()
+    {
+        var fixture = EvalFixture.LoadDocfx();
+        var source = Assert.Single(fixture.Library.Sources);
+
+        var pages = fixture.Library.Pages(source);
+
+        Assert.Equal("akka", source.Definition.Name);
+        Assert.NotNull(pages);
+        Assert.Equal(7, pages.Count);
+        Assert.Equal([], pages.Where(p => source.ReadCachedPage(p.Path) is null).Select(p => p.Path));
+    }
+
     [Theory]
     [InlineData("anvil", 33)]
     [InlineData("terp", 63)]

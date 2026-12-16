@@ -80,7 +80,7 @@ URLs passed as arguments are added to the project's sources for that run. The se
 |------|---------|
 | `list_pages(source?)` | Pages per source with title, path and description |
 | `search_docs(query, source?, limit?)` | Best matching sections for a question or keywords, grouped by page: per page the hit headings with excerpts and a ready `read_page` call that reads all of them |
-| `read_page(source, path, heading?)` | A whole page, or the sections named in `heading` (several separated by `;`, matched by plain text without markdown marks) |
+| `read_page(source, path, heading?)` | A whole page, or the sections named in `heading` (several separated by `;`, matched by plain text without markdown marks). A section longer than 6000 characters with its sub-sections is returned without them, followed by their names and sizes; name a sub-section to read it |
 
 All three tools are annotated read-only and idempotent (`read_page` can fetch a page from the site, so it is open-world). Output uses `\n` line endings on every OS. A call without a required argument answers an error that names the missing arguments, for example `search_docs needs the argument 'query'.`
 

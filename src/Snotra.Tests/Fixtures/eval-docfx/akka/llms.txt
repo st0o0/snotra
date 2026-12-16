@@ -1,0 +1,13 @@
+# Akka.NET
+
+> Index written for this fixture. The site https://getakka.net publishes no llms.txt; the pages are the mirrored markdown of the articles the docfx task set cites.
+
+## Articles
+
+- [Coordinated Shutdown](/articles/actors/coordinated-shutdown.md)
+- [Testing Actor Systems](/articles/actors/testing-actor-systems.md)
+- [Split Brain Resolver](/articles/clustering/split-brain-resolver.md)
+- [Akka.TestKit Configuration](/articles/configuration/modules/akka.testkit.md)
+- [Persistence - Event Sourcing](/articles/persistence/event-sourcing.md)
+- [Akka.Remote Performance Optimization](/articles/remoting/performance.md)
+- [Buffers and working with rate](/articles/streams/buffersandworkingwithrate.md)

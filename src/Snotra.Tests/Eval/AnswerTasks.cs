@@ -192,6 +192,97 @@ internal static class AnswerTasks
             ]),
     ];
 
+    /// <summary>
+    /// The 6 tasks of the docfx set of the plan (prompts verbatim). The facts are spelled as the mirrored markdown of the akka
+    /// pages under Fixtures/eval-docfx spells them; the paths end in .md there where the served source says .html.
+    /// </summary>
+    public static IReadOnlyList<AnswerTask> Docfx { get; } =
+    [
+        new(
+            "D01",
+            "The service runs the graceful shutdown sequence of the actor system (`CoordinatedShutdown`) when it is asked to stop. For a special deployment the actor system must NOT be terminated at the end of that sequence, the sequence must NOT be started automatically when the process exits, and I would like to know how the process itself could be made to exit at the end of the sequence. Show the HOCON settings for this, state which defaults they change, and say what happens at startup if the settings are combined wrongly.",
+            [
+                // 1: terminate-actor-system and run-by-actor-system-terminate off
+                Akka("/articles/actors/coordinated-shutdown.md", "akka.coordinated-shutdown.terminate-actor-system = off"),
+                Akka("/articles/actors/coordinated-shutdown.md", "akka.coordinated-shutdown.run-by-actor-system-terminate = off"),
+                // 2: the illegal combination raises a ConfigurationException at startup
+                Akka("/articles/actors/coordinated-shutdown.md", "will raise a `ConfigurationException` during `ActorSystem` startup"),
+                // 3: run-by-clr-shutdown-hook off
+                Akka("/articles/actors/coordinated-shutdown.md", "akka.coordinated-shutdown.run-by-clr-shutdown-hook = off"),
+                // 4: exit-clr on, disabled by default, Environment.Exit(0)
+                Akka("/articles/actors/coordinated-shutdown.md", "akka.coordinated-shutdown.exit-clr = on"),
+                Akka("/articles/actors/coordinated-shutdown.md", "(it's disabled by default)"),
+            ]),
+        new(
+            "D02",
+            "A stream pulls jobs from an external system faster than the downstream stages process them. Keep at most 1000 jobs queued locally. Variant A: when the queue is full, make room for a new job by discarding the oldest waiting job. Variant B: when the queue is full, discard all 1000 queued jobs at once. Show both stream stages. Also tell me which HOCON setting sets the default size of the internal buffer that every asynchronous stage has, and what its default value is.",
+            [
+                // 1: buffer of 1000 with dropHead
+                Akka("/articles/streams/buffersandworkingwithrate.md", "jobs.buffer(1000, OverflowStrategy.dropHead)"),
+                // 2: buffer of 1000 with dropBuffer
+                Akka("/articles/streams/buffersandworkingwithrate.md", "jobs.buffer(1000, OverflowStrategy.dropBuffer)"),
+                // 3 and 4: the setting and its default 16
+                Akka("/articles/streams/buffersandworkingwithrate.md", "akka.stream.materializer.max-input-buffer-size = 16"),
+            ]),
+        new(
+            "D03",
+            "A cluster of about 10 nodes runs on Kubernetes and its size changes often. When a network partition happens, the side that sees the smaller part of the cluster must be downed automatically. Show the HOCON that enables the built-in split brain resolver with the right strategy. Say how long the cluster state must be stable before a decision is taken (the default), and which setting, enabled by default, downs the whole cluster when the instability lasts too long, after how many seconds by default that happens, and what to do about it on Kubernetes.",
+            [
+                // 1: provider class and keep-majority
+                Akka("/articles/clustering/split-brain-resolver.md", "downing-provider-class = \"Akka.Cluster.SBR.SplitBrainResolverProvider, Akka.Cluster\""),
+                Akka("/articles/clustering/split-brain-resolver.md", "active-strategy = keep-majority"),
+                // 2: stable-after 20s
+                Akka("/articles/clustering/split-brain-resolver.md", "stable-after = 20s"),
+                // 3: down-all-when-unstable, enabled by default, 35 seconds
+                Akka("/articles/clustering/split-brain-resolver.md", "The `down-all-when-unstable` option, which is *enabled by default*"),
+                Akka("/articles/clustering/split-brain-resolver.md", "so by default, 35 seconds"),
+                // 4: off on Kubernetes
+                Akka("/articles/clustering/split-brain-resolver.md", "`akka.cluster.split-brain-resolver.down-all-when-unstable = off`"),
+            ]),
+        new(
+            "D04",
+            "A node hosts thousands of persistent actors. After a restart they all recover at once and overload the journal database, and during normal operation commands can arrive faster than events are persisted, so the actors' internal queues grow. Show the HOCON settings that limit the number of recoveries running at the same time and that bound the stash of a persistent actor. Say what happens by default when that stash is full and how to change that for one actor, and what happens to an actor when persisting one of its events fails.",
+            [
+                // 1: max-concurrent-recoveries with the value 50
+                Akka("/articles/persistence/event-sourcing.md", "akka.persistence.max-concurrent-recoveries = 50"),
+                // 2: stash-capacity, per actor
+                Akka("/articles/persistence/event-sourcing.md", "akka.actor.default-mailbox.stash-capacity = 10000"),
+                Akka("/articles/persistence/event-sourcing.md", "the stash capacity is per actor"),
+                // 3: default strategy throws, InternalStashOverflowStrategy overrides it
+                Akka("/articles/persistence/event-sourcing.md", "The default overflow strategy is the `ThrowOverflowExceptionStrategy`"),
+                Akka("/articles/persistence/event-sourcing.md", "throws a `StashOverflowException`"),
+                Akka("/articles/persistence/event-sourcing.md", "You can override the `InternalStashOverflowStrategy` property"),
+                // 4: OnPersistFailure, actor unconditionally stopped
+                Akka("/articles/persistence/event-sourcing.md", "`OnPersistFailure` will be invoked (logging the error by default), and the actor will unconditionally be stopped"),
+            ]),
+        new(
+            "D05",
+            "Actor tests written with the Akka.NET TestKit pass on my notebook but fail now and then on the loaded build server because the time limits are too tight. I want to scale all maximum durations of the TestKit by one factor without editing each test; show the configuration key and say what its default is, and how to scale a duration that I pass in myself. In another test I poll an assertion with `AwaitAssert` and pass neither duration nor interval; say what these default to. Finally, say which configuration key limits how long an `EventFilter` interceptor waits for the expected number of matching log messages.",
+            [
+                // 1: akka.test.timefactor, default 1
+                Akka("/articles/actors/testing-actor-systems.md", "`akka.test.timefactor`, which defaults to 1"),
+                // 2: Dilated
+                Akka("/articles/actors/testing-actor-systems.md", "by using the `Dilated` method in `TestKit`"),
+                // 3: interval 100 ms, maximum the time remaining in the innermost within block
+                Akka("/articles/actors/testing-actor-systems.md", "The interval defaults to 100ms and the maximum defaults to the time remaining in the innermost enclosing `within` block"),
+                // 4: akka.test.filter-leeway
+                Akka("/articles/actors/testing-actor-systems.md", "the timeout configured in `akka.test.filter-leeway`"),
+            ]),
+        new(
+            "D06",
+            "Two Akka.NET nodes exchange very many small messages over the default DotNetty TCP transport of Akka.Remote. I want to tune how outgoing writes are grouped before they are flushed to the socket. Show the HOCON block with the settings, give the values the documentation shows for the three conditions that trigger a flush, and show how to switch the grouping off.",
+            [
+                // 1: the batching block and enabled = false
+                Akka("/articles/remoting/performance.md", "akka.remote.dot-netty.tcp.batching.enabled = false"),
+                // 2 to 4: the three flush conditions
+                Akka("/articles/remoting/performance.md", "max-pending-writes = 30"),
+                Akka("/articles/remoting/performance.md", "max-pending-bytes = 16k"),
+                Akka("/articles/remoting/performance.md", "flush-interval = 40ms"),
+            ]),
+    ];
+
+    private static AnswerFact Akka(string path, string literal) => new(literal, "akka", path);
+
     private static AnswerFact Anvil(string path, string literal) => new(literal, "anvil", path);
 
     private static AnswerFact Terp(string path, string literal) => new(literal, "terp", path);
