@@ -1,6 +1,6 @@
 // Computes the tables and verdicts of one task set from the harness usage data, the grader output and the id maps.
 //
-// node report.js <transcript.jsonl> <BENCHMARK-PLAN.md> <state.json> <llms|docfx> <runs per cell> <model> <out.md>
+// node report.js <transcript.jsonl> <BENCHMARK-PLAN.md> <state.json> <llms|docfx> <runs per cell> <model> <out.md> [<subagents dir>]
 //
 // state.json: { "maps": { "<task>": { "<id>": "bench-<task>-<arm>-<run>[-repeat]" } },   written by grader-prompt.js
 //               "excluded": ["D04 web 1"],                                                 runs excluded for good
@@ -8,8 +8,9 @@
 // Writes the verdict table, the per-arm summary, the per-task table and the stability table to <out.md> and the
 // appendix to <out>-appendix.md. Prints "no problems" or every inconsistency it found; it never fills a gap.
 const fs = require('fs');
+const path = require('path');
 
-const [, , transcriptPath, planPath, statePath, set, runsArg, model, outPath] = process.argv;
+const [, , transcriptPath, planPath, statePath, set, runsArg, model, outPath, subagentsDir] = process.argv;
 const runs = Number(runsArg);
 if (!outPath || !['llms', 'docfx'].includes(set) || !Number.isInteger(runs) || runs < 1 || runs > 5) {
   console.error('usage: node report.js <transcript.jsonl> <plan.md> <state.json> <llms|docfx> <runs 1-5> <model> <out.md>');
@@ -218,6 +219,71 @@ for (const task of tasks) {
         appendix += `| ${arm} | ${run} | ${g.criterion} | ${g.verdict} | ${g.reason.replace(/\|/g, '\\|')} |\n`;
       }
     }
+  }
+}
+
+// Cost detail from the subagent transcripts, when their folder is given: model calls, output tokens and the tokens
+// processed over all calls of a run. Information only; it never enters a verdict.
+if (subagentsDir) {
+  const latest = {};
+  for (const file of fs.readdirSync(subagentsDir).filter((f) => f.endsWith('.meta.json'))) {
+    let name;
+    try {
+      name = JSON.parse(fs.readFileSync(path.join(subagentsDir, file), 'utf8')).name;
+    } catch {
+      continue;
+    }
+    const transcript = path.join(subagentsDir, file.replace('.meta.json', '.jsonl'));
+    if (!name || !fs.existsSync(transcript)) continue;
+    const time = fs.statSync(transcript).mtimeMs;
+    if (!latest[name] || latest[name].time < time) latest[name] = { transcript, time };
+  }
+  const detail = {};
+  for (const arm of arms) detail[arm] = { calls: [], output: [], processed: [] };
+  for (const task of tasks) {
+    for (const key of Object.keys(subjects[task])) {
+      const [arm, run] = key.split(' ');
+      if (excluded.has(task + ' ' + arm + ' ' + run)) continue;
+      const name = 'bench-' + task + '-' + arm + '-' + run + (subjects[task][key].repeat ? '-repeat' : '');
+      if (!latest[name]) {
+        problems.push('no subagent transcript for ' + name);
+        continue;
+      }
+      const seen = new Set();
+      let calls = 0;
+      let output = 0;
+      let processed = 0;
+      for (const line of fs.readFileSync(latest[name].transcript, 'utf8').split('\n')) {
+        if (!line.includes('"usage"')) continue;
+        let entry;
+        try {
+          entry = JSON.parse(line);
+        } catch {
+          continue;
+        }
+        const message = entry.message;
+        if (entry.type !== 'assistant' || !message || !message.usage || seen.has(message.id)) continue;
+        seen.add(message.id);
+        const u = message.usage;
+        const context = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+        calls++;
+        output += u.output_tokens || 0;
+        processed += context + (u.output_tokens || 0);
+      }
+      if (calls === 0) {
+        problems.push('no usage in the subagent transcript of ' + name);
+        continue;
+      }
+      detail[arm].calls.push(calls);
+      detail[arm].output.push(output);
+      detail[arm].processed.push(processed);
+    }
+  }
+  out += '\n## Cost detail - set ' + set + '\n\n';
+  out += 'From the transcripts of the subjects, means per run. Model calls are the requests a run made; tokens processed are the context and the output of every call added up, which is what a run costs before prompt caching. Information only, not part of the verdict.\n\n';
+  out += '| Arm | Model calls | Output tokens | Tokens processed |\n|-----|-------------|---------------|------------------|\n';
+  for (const arm of arms) {
+    out += `| ${arm} | ${one(mean(detail[arm].calls))} | ${whole(mean(detail[arm].output))} | ${whole(mean(detail[arm].processed))} |\n`;
   }
 }
 

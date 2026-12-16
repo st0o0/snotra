@@ -477,6 +477,16 @@ The subject's own tool-call list is used only for the arm check and for the cons
 
 Per-arm summary: criteria met (sum over all graded runs of the arm and share of total), mean tokens and mean tool calls over all runs of the arm. With 1 run per cell this is the same as the sum over cells and the mean per cell. Cost of documentation access: each arm's mean tokens minus the `none` arm's mean tokens (all arms carry the same fixed overhead, so the difference is the cost of access).
 
+### Reading the token metric
+
+Measured on the runs of 2026-12-15 (54 subjects, from their transcripts); it explains the numbers and changes no rule.
+
+- The total the harness reports for a subject is the context of its last model call plus the output of that call. It is not what the run cost: a run of five calls reads its context five times.
+- After the first tool call of a subject the harness adds the listing of agent types and the instructions of every connected MCP server to the context, about 10500 tokens in the setup measured and dependent on the servers connected. The `web` and `snotra` arms both carry it, the `none` arm never does. `Tokens minus none` therefore holds this step in both arms; the documentation itself cost about 1900 tokens per run in the `web` arm and about 3600 in the `snotra` arm.
+- `WebFetch` hands each page to a model of its own and returns its extract (about 3 KB of 81 KB fetched per run). The usage of that model appears nowhere in the subject's tokens, so the `web` arm's reading is partly unmetered.
+
+For these reasons the report carries a `Cost detail` table per set when the transcripts of the subjects are at hand: model calls, output tokens and tokens processed over all calls, as means per run. It is information only. The decision rule keeps using the harness total, which stays comparable with earlier reports and enters a verdict only when both arms meet the same criteria.
+
 ## Decision rule
 
 Fixed before the first run. The verdict is derived only from the per-arm summary by these rules; no other metric may replace them.
@@ -558,6 +568,16 @@ Written only for a task set that was run with more than one run per cell. Per ta
 |------|------|-----|--------|
 | D06 | 3/3 | 1/3 | 3/3 |
 | ... (one row per task of the set) | | | |
+
+## Cost detail - set <llms | docfx>
+
+Written when the transcripts of the subjects are at hand, else left out with a note. Means per run; information only, not part of the verdict.
+
+| Arm | Model calls | Output tokens | Tokens processed |
+|-----|-------------|---------------|------------------|
+| none | <n> | <n> | <n> |
+| web | | | |
+| snotra | | | |
 
 ## Discarded and excluded runs
 
